@@ -2920,6 +2920,10 @@ async function startTranslate(p, lang){
    IndexedDB with the diaries' media, so a phone photo never fills the quota. */
 const SHOP_KEY = 'komidiary.shop.v1';
 let shop = { v: 1, products: [] };
+let serverProducts = [];   /* shop_products rows from Supabase, the same shelf for every fan */
+let shopServerLoaded = false;
+let shopServerFailed = false;
+let shopServerBusy = false;
 let shopEditId = null;          /* product id while editing, null for a new one */
 let shopDraftPhoto = null;      /* { blob, url } for a newly picked photo */
 let shopKeepPhotoId = null;     /* media id of the photo the product already has */
@@ -2944,6 +2948,38 @@ function loadShop(){
   shop = d;
 }
 
+/* The shared shop shelf: shop_products rows are the same for every fan.
+   A failed fetch leaves the local shelf untouched — the shop never breaks
+   offline, it just shows this device's own products until the next try. */
+async function loadServerShop(){
+  if (shopServerBusy) return;
+  const client = sb();
+  if (!client) { shopServerFailed = true; return; }
+  shopServerBusy = true;
+  try {
+    const { data, error } = await client.from('shop_products')
+      .select('id,name,price,link,note,image_url,created_at')
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    serverProducts = (data || []).filter(r => r && typeof r.id === 'string').map(r => ({
+      id: r.id,
+      name: String(r.name || ''),
+      price: String(r.price || ''),
+      link: normalizeShopLink(r.link),
+      note: String(r.note || ''),
+      image_url: String(r.image_url || ''),
+      ts: Date.parse(r.created_at) || 0,
+      server: true,
+    }));
+    shopServerLoaded = true; shopServerFailed = false;
+    if (currentView === 'shop') renderMain();
+  } catch (e) {
+    shopServerFailed = true;
+  } finally {
+    shopServerBusy = false;
+  }
+}
+
 /* A shop link is kept only when it is a web address: a bare domain gets https://,
    anything else is dropped, so no javascript: link is ever stored. */
 function normalizeShopLink(raw){
@@ -2960,7 +2996,7 @@ function saveShopStore(){
   catch (e) { toast(t('storageFullShort')); }
 }
 
-function findProduct(id){ return shop.products.find(p => p.id === id) || null; }
+function findProduct(id){ return shop.products.find(p => p.id === id) || serverProducts.find(p => p.id === id) || null; }
 
 /* A product photo resolves like a diary's: the id in localStorage, the blob in
    IndexedDB, this session's object URL in the shared media map. */
@@ -3043,7 +3079,9 @@ async function startShopTranslate(p, lang){
 
 function shopProductHTML(p){
   const hit = p.mediaId ? mediaURLs.get(p.mediaId) : null;
-  const photoUrl = safeSrc(hit && hit.url);
+  /* a server product's photo is its public image_url; a local product's
+     photo is its IndexedDB blob, exactly as before */
+  const photoUrl = safeSrc(hit && hit.url ? hit.url : (p.server && p.image_url ? p.image_url : ''));
   const photo = photoUrl
     ? '<img class="shop-card-img" src="' + escAttr(photoUrl) + '" alt="" loading="lazy" data-shop-view="' + escAttr(p.id) + '">'
     : '<div class="shop-card-noimg"><img src="./img/momo-avatar.jpg" alt="" width="56" height="56"></div>';
@@ -3058,16 +3096,17 @@ function shopProductHTML(p){
   const open = href
     ? '<a class="pill shop-open" href="' + escAttr(href) + '" target="_blank" rel="noopener noreferrer">' + esc(t('shopOpen')) + '</a>'
     : '<span class="pill shop-open is-off">' + esc(t('shopNoLink')) + '</span>';
+  /* server cards are managed in Supabase, not from the app: no edit/delete */
+  const tools = p.server ? '' : '<span class="shop-tools">'
+      + '<button type="button" class="act" data-shop-edit="' + escAttr(p.id) + '" aria-label="' + escAttr(t('edit')) + '" title="' + escAttr(t('edit')) + '">' + ICO.pencil + '</button>'
+      + '<button type="button" class="act" data-shop-del="' + escAttr(p.id) + '" aria-label="' + escAttr(t('deleteComment')) + '" title="' + escAttr(t('deleteComment')) + '">' + ICO.trash + '</button>'
+    + '</span>';
   return '<article class="shop-card" data-shop-id="' + escAttr(p.id) + '">'
     + photo
     + '<div class="shop-card-body">'
     +   '<h3 class="shop-card-name">' + esc(p.name) + '</h3>'
     +   price + say
-    +   '<div class="shop-card-foot">' + open
-    +     '<span class="shop-tools">'
-    +       '<button type="button" class="act" data-shop-edit="' + escAttr(p.id) + '" aria-label="' + escAttr(t('edit')) + '" title="' + escAttr(t('edit')) + '">' + ICO.pencil + '</button>'
-    +       '<button type="button" class="act" data-shop-del="' + escAttr(p.id) + '" aria-label="' + escAttr(t('deleteComment')) + '" title="' + escAttr(t('deleteComment')) + '">' + ICO.trash + '</button>'
-    +     '</span>'
+    +   '<div class="shop-card-foot">' + open + tools
     +   '</div>'
     + '</div></article>';
 }
@@ -3081,7 +3120,8 @@ function shopEmptyHTML(){
 }
 
 function renderShop(){
-  const items = shop.products.slice().sort((a, b) => b.ts - a.ts);
+  /* the shared shelf first, then this device's own products, newest first */
+  const items = serverProducts.concat(shop.products).sort((a, b) => b.ts - a.ts);
   $('#main').innerHTML =
     '<div class="feed-head-pad"></div>'
     + shopHeroHTML()
@@ -3447,6 +3487,9 @@ function go(view, force){
   currentView = view;
   render();
   window.scrollTo(0, 0);
+  /* entering the shop with no shared shelf yet: fetch it (retries after a
+     failed boot-time fetch, e.g. when the device was offline) */
+  if (view === 'shop' && !shopServerLoaded) loadServerShop();
 }
 
 function findPostElFrom(node){
@@ -3491,7 +3534,8 @@ function onMainClick(e){
   if (shopPhotoEl) {
     const p = findProduct(shopPhotoEl.dataset.shopView);
     const hit = p && p.mediaId ? mediaURLs.get(p.mediaId) : null;
-    if (hit && hit.url) openViewer(hit.url);
+    const url = (hit && hit.url) || (p && p.server ? safeSrc(p.image_url) : '');
+    if (url) openViewer(url);
     return;
   }
 
@@ -3807,6 +3851,7 @@ function boot(){
 
   ensureMedia();
   resolveShopMedia();
+  loadServerShop();
   initSharedFeed();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
