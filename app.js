@@ -50,6 +50,7 @@ let serverPosts = [];       /* diaries rows from the server, newest first */
 let serverLoaded = false;   /* the shared feed has loaded at least once */
 let serverFailed = false;   /* the shared feed could not be reached */
 let migrationDone = false;  /* this device's diaries were offered to the server once */
+let serverLikedIds = {};    /* diary_id -> true: rows this user has in diary_likes */
 const profileCache = {};    /* user_id -> { nick, handle, avatar_url } */
 
 /* The Supabase client, or null when the CDN script did not load — every
@@ -142,6 +143,7 @@ const T = {
     loginGoogle:'Sign in with Google', logout:'Sign out',
     authGoogleOff:'Google sign-in is still being set up \u2014 please try again shortly',
     authSignedIn:'Signed in',
+    likeFail:'Couldn\u2019t save that like \u2014 it stays on this device for now',
     composeSharedHint:'Shared to the Kemi feed for everyone.',
     postSharedFail:'Saved on this device \u2014 sharing failed, will try again later',
     sharedOffline:'Couldn\u2019t load the shared feed \u2014 showing diaries saved on this device',
@@ -255,6 +257,7 @@ const T = {
     loginGoogle:'Google로 로그인', logout:'로그아웃',
     authGoogleOff:'구글 로그인이 아직 준비 중이에요 \u2014 잠시 뒤 다시 해주세요',
     authSignedIn:'로그인됨',
+    likeFail:'좋아요를 저장하지 못했어요 \u2014 일단 이 기기에만 남겨둘게요',
     composeSharedHint:'공유 피드에 모두에게 보여져요.',
     postSharedFail:'이 기기에 저장했어요 \u2014 공유에 실패했어요. 나중에 다시 시도할게요',
     sharedOffline:'공유 피드를 불러오지 못했어요 \u2014 이 기기에 저장된 글을 보여드려요',
@@ -1079,7 +1082,7 @@ function load(){
       me: { nick: "KOMI's Unnie", handle: '@me', following: false, bio: '', avatar: null },
       diaries: [],
       filterTag: null, searchQuery: '', meTab: 'mine',
-      migratedIds: [], likedServer: {},
+      migratedIds: [], likedServer: {}, unlikedServer: {},
     };
     save(d);
   }
@@ -1102,6 +1105,7 @@ function load(){
   if (d.meTab !== 'mine' && d.meTab !== 'likes') d.meTab = 'mine';
   if (!Array.isArray(d.migratedIds)) d.migratedIds = [];
   if (!d.likedServer || typeof d.likedServer !== 'object') d.likedServer = {};
+  if (!d.unlikedServer || typeof d.unlikedServer !== 'object') d.unlikedServer = {};
   if (!d.me || typeof d.me !== 'object') d.me = { nick: "KOMI's Unnie", handle: '@me', following: false };
   if (typeof d.me.handle !== 'string' || !d.me.handle) d.me.handle = '@me';
   if (typeof d.me.following !== 'boolean') d.me.following = false;
@@ -1137,23 +1141,125 @@ function isStarterPost(p){
 const newServerId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : uid();
 
 /* A server row, in the shape the feed already renders. Server posts are
-   read-only here in v1: likes stay on this device, and only the author
-   (canDelete) may take one down. */
+   read-only here in v1, except likes (see toggleServerLike) and taking one's
+   own diary down (canDelete). */
 function serverRowToPost(row){
   const ts = row.created_at ? new Date(row.created_at).getTime() : Date.now();
-  const liked = !!(state && state.likedServer && state.likedServer[row.id]);
   const owned = !!(authUser && row.user_id && row.user_id === authUser.id);
-  return {
+  const p = {
     id: row.id, nick: row.nick || "KOMI's Unnie", handle: row.handle || '@ajakstudio.lab',
     avatar: row.avatar_url || null, body: row.text || '',
     tags: Array.isArray(row.tags) ? row.tags : [],
     sticker: Number(row.sticker) || 0,
     media: [], photos: Array.isArray(row.media_urls) ? row.media_urls.filter(u => typeof u === 'string') : [],
     translations: {}, mine: owned, owned: owned, canDelete: owned,
-    verified: false, ts: ts, likes: (Number(row.likes_count) || 0) + (liked ? 1 : 0), liked: liked,
+    verified: false, ts: ts, likes: 0, liked: false,
+    serverLikes: Number(row.likes_count) || 0, serverLiked: !!serverLikedIds[row.id],
     reposts: 0, reposted: false, comments: [], commentsLoaded: false,
     server: true, user_id: row.user_id || null,
   };
+  deriveLike(p);
+  return p;
+}
+
+/* What the heart shows for a shared diary. The server's count is the base;
+   a like that never reached the server adds one on this device, and an
+   unlike the server still holds takes one off here — so the number on
+   screen stays true to what the reader just did. */
+function deriveLike(p){
+  const local = !!(state && state.likedServer && state.likedServer[p.id]);
+  const un = !!(state && state.unlikedServer && state.unlikedServer[p.id]);
+  p.liked = (p.serverLiked || local) && !un;
+  let n = p.serverLikes || 0;
+  if (local && !p.serverLiked) n += 1;
+  if (un && p.serverLiked) n -= 1;
+  p.likes = Math.max(0, n);
+}
+
+/* Which of the feed's diaries this user has liked on the server. Read once
+   with the feed; a failure just means every like starts local-only. */
+async function loadUserLikes(){
+  const client = sb();
+  serverLikedIds = {};
+  if (!client || !authUser) return;
+  try {
+    const { data, error } = await client.from('diary_likes').select('diary_id').eq('user_id', authUser.id).limit(1000);
+    if (error) throw error;
+    (data || []).forEach(r => { if (r.diary_id) serverLikedIds[r.diary_id] = true; });
+  } catch (e) { serverLikedIds = {}; }
+}
+
+/* The heart on a diary. A local diary keeps its old local-only like. A
+   shared diary, signed in: the tap lands on the server (a diary_likes row
+   plus one on the diary's likes_count), and only falls back to this device
+   when the server says no — the heart never breaks either way. */
+function toggleLike(p){
+  if (!p) return;
+  if (!p.server) {
+    p.liked = !p.liked; p.likes += p.liked ? 1 : -1; if (p.likes < 0) p.likes = 0;
+    save(state); render();
+    return;
+  }
+  toggleServerLike(p);
+}
+
+async function toggleServerLike(p){
+  const client = sb();
+  const loggedIn = !!(client && authUser);
+  if (!state.likedServer) state.likedServer = {};
+  if (!state.unlikedServer) state.unlikedServer = {};
+  if (p.liked) {
+    /* unlike, optimistically: the local marks change at once */
+    delete state.likedServer[p.id];
+    if (p.serverLiked) state.unlikedServer[p.id] = true;
+    deriveLike(p);
+    save(state); render();
+    if (!loggedIn || !p.serverLiked) return;   /* a local-only like: nothing on the server */
+    try {
+      const { error } = await client.from('diary_likes').delete().eq('diary_id', p.id).eq('user_id', authUser.id);
+      if (error) throw error;
+      p.serverLiked = false;
+      delete state.unlikedServer[p.id];
+      /* the count follows best-effort: the row is gone either way */
+      try {
+        const { error: e2 } = await client.from('diaries').update({ likes_count: Math.max(0, (p.serverLikes || 0) - 1) }).eq('id', p.id);
+        if (!e2) p.serverLikes = Math.max(0, (p.serverLikes || 0) - 1);
+      } catch (e2) {}
+      deriveLike(p); save(state); render();
+    } catch (e) {
+      /* the like stays: the server still holds it, so the local unlike is dropped */
+      delete state.unlikedServer[p.id];
+      deriveLike(p); save(state); render();
+      toast(t('likeFail'));
+    }
+    return;
+  }
+  /* like, optimistically */
+  const hadServerRow = p.serverLiked;
+  delete state.unlikedServer[p.id];
+  if (!hadServerRow) state.likedServer[p.id] = true;
+  deriveLike(p);
+  save(state); render();
+  if (!loggedIn || hadServerRow) return;   /* anonymous, or the server row never left */
+  try {
+    const { error } = await client.from('diary_likes').insert({ diary_id: p.id, user_id: authUser.id });
+    if (error) throw error;
+    try {
+      const { error: e2 } = await client.from('diaries').update({ likes_count: (p.serverLikes || 0) + 1 }).eq('id', p.id);
+      if (e2) throw e2;
+      p.serverLiked = true; p.serverLikes = (p.serverLikes || 0) + 1;
+      delete state.likedServer[p.id];
+    } catch (e2) {
+      /* the row is on the server but the count did not move: take the row
+         back, so the like stays a clean local-only one instead of a half */
+      try { await client.from('diary_likes').delete().eq('diary_id', p.id).eq('user_id', authUser.id); } catch (e3) {}
+      throw e2;
+    }
+    deriveLike(p); save(state); render();
+  } catch (e) {
+    /* fall back to the local-only like, already applied and saved above */
+    toast(t('likeFail'));
+  }
 }
 
 /* Home, search and My Diary all read through here: the shared feed, plus
@@ -1296,6 +1402,7 @@ async function loadServerFeed(){
   const client = sb();
   if (!client) { serverFailed = true; seedStartersIfNeeded(); render(); return; }
   try {
+    if (authUser) await loadUserLikes();
     const { data, error } = await client.from('diaries').select('*').order('created_at', { ascending: false }).limit(60);
     if (error) throw error;
     serverPosts = (data || []).map(serverRowToPost);
@@ -1336,6 +1443,7 @@ async function initAuth(){
       if ((u ? u.id : null) !== was) {
         render();
         if (u) { upsertProfile(); migrateLocalPosts(); loadServerFeed(); }
+        else { serverLikedIds = {}; serverPosts.forEach(deriveLike); }
       }
     });
   } catch (e) {}
@@ -3335,15 +3443,7 @@ function onMainClick(e){
     const p = findPost(post.dataset.pid);
     if (!p) return;
     const act = actBtn.dataset.act;
-    if (act === 'like') {
-      p.liked = !p.liked; p.likes += p.liked ? 1 : -1; if (p.likes < 0) p.likes = 0;
-      /* likes stay on this device in v1: a shared diary's like is remembered by id */
-      if (p.server) {
-        if (!state.likedServer) state.likedServer = {};
-        if (p.liked) state.likedServer[p.id] = true; else delete state.likedServer[p.id];
-      }
-      save(state); render();
-    }
+    if (act === 'like') { toggleLike(p); }
     else if (act === 'repost') { p.reposted = !p.reposted; p.reposts += p.reposted ? 1 : -1; if (p.reposts < 0) p.reposts = 0; save(state); render(); toast(t(p.reposted ? 'reposted' : 'unreposted')); }
     else if (act === 'share') { sharePost(p); }
     else if (act === 'edit') { openEditPost(p); }
