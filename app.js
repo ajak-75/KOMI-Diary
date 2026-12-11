@@ -3404,7 +3404,13 @@ function renderMain(){
       + (visiblePosts().length ? visiblePosts().map(postHTML).join('') : emptyHTML(state.searchQuery || state.filterTag ? t('emptySearch') : t('emptyFeed')));
     const si = $('#searchInput');
     if (si) {
-      si.addEventListener('input', () => { state.searchQuery = si.value; save(state); refreshResultsKeepFocus(); });
+      /* A freshly created field has no composition in progress; reset the flag
+         here so it can never get stuck true if the field was rebuilt while
+         an IME session was open (e.g. the feed arriving mid-typing). */
+      searchComposing = false;
+      si.addEventListener('input', () => { state.searchQuery = si.value; save(state); if (!searchComposing) refreshResultsKeepFocus(); });
+      si.addEventListener('compositionstart', () => { searchComposing = true; });
+      si.addEventListener('compositionend', () => { searchComposing = false; state.searchQuery = si.value; save(state); refreshResultsKeepFocus(); });
     }
     return;
   }
@@ -3448,6 +3454,13 @@ function renderMain(){
     return;
   }
 }
+
+/* Whether a Korean (or other IME) composition is in progress in the search box.
+   While it is, refreshResultsKeepFocus() must NOT run: it replaces #main and
+   destroys the <input> mid-composition, forcing the IME to commit uncomposed
+   jamo (typing "코미" shows "ㄱㅗㅁㅣ"). Latin typing has no composition, so
+   it keeps refreshing per keystroke as before. */
+let searchComposing = false;
 
 function refreshResultsKeepFocus(){
   const main = $('#main');
