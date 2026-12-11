@@ -1980,7 +1980,7 @@ async function loadDraftFromPost(p){
   const wanted = [];
   (Array.isArray(p.media) ? p.media : []).slice(0, MAX_MEDIA).forEach(m => { if (m && m.id) wanted.push({ id: m.id, kind: m.kind || 'image', data: m.data || null }); });
   if (!wanted.length && Array.isArray(p.photos)) {
-    p.photos.slice(0, MAX_MEDIA).forEach((src, i) => { if (typeof src === 'string') wanted.push({ id: null, kind: 'image', data: src }); });
+    p.photos.slice(0, MAX_MEDIA).forEach((src, i) => { if (typeof src === 'string') wanted.push({ id: null, kind: isVideoURL(src) ? 'video' : 'image', data: src }); });
   }
   for (const w of wanted) {
     let blob = null, kind = w.kind;
@@ -2587,6 +2587,11 @@ function tagChipHTML(tag, i, count, label){
   return '<button type="button" class="chip dc-chip" data-tag="' + escAttr(tag) + '" style="--dc: ' + c + '">#' + esc(label || tag) + n + '</button>';
 }
 
+/* Server media arrive as plain URL strings (media_urls), with no kind attached —
+   a migrated video must be detected by its extension, or it renders as a photo. */
+const VIDEO_URL_RE = /\.(mp4|webm|mov|m4v)(\?|$)/i;
+function isVideoURL(src){ return typeof src === 'string' && VIDEO_URL_RE.test(src); }
+
 /* A post's attachments: IndexedDB media refs, or legacy inline photo data-URLs. */
 function postMediaItems(p){
   const items = [];
@@ -2596,7 +2601,7 @@ function postMediaItems(p){
       items.push({ kind: m.kind || 'image', url: hit ? hit.url : null, id: m.id || '' });
     });
   } else if (Array.isArray(p.photos) && p.photos.length) {
-    p.photos.slice(0, MAX_MEDIA).forEach((src, i) => items.push({ kind: 'image', url: src, id: 'ph' + i }));
+    p.photos.slice(0, MAX_MEDIA).forEach((src, i) => items.push({ kind: isVideoURL(src) ? 'video' : 'image', url: src, id: 'ph' + i }));
   }
   return items;
 }
