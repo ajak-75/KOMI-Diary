@@ -35,6 +35,34 @@ const DEFAULT_TAGS = ['MyCity', 'DailyVibes', 'KCulture', 'KFood'];   /* only wh
 const DB_NAME    = 'komidiary.media';
 const DB_STORE   = 'media';
 
+/* ---------- shared feed (Supabase) ----------
+   The diaries everyone sees live in Supabase (project komi-diary). The anon
+   key below is a public client key — it is meant to sit in app code, and it
+   only ever reads, or writes as a signed-in user. Never put a service_role
+   key or a database password here. */
+const SB_URL = 'https://uueoscrzsypdgljelghf.supabase.co';
+const SB_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1ZW9zY3J6c3lwZGdsamVsZ2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzEwNjYsImV4cCI6MjExMjQwNzA2Nn0.1tAC2isKE66s7FLdycLBckBG8NKXcW1qM7gw408dCvw';
+const SB_BUCKET = 'komi-media';
+const SB_MAX_BYTES = 15 * 1024 * 1024;   /* the komi-media bucket limit */
+let sbClient = null;
+let authUser = null;        /* Supabase auth user while signed in, else null */
+let serverPosts = [];       /* diaries rows from the server, newest first */
+let serverLoaded = false;   /* the shared feed has loaded at least once */
+let serverFailed = false;   /* the shared feed could not be reached */
+let migrationDone = false;  /* this device's diaries were offered to the server once */
+const profileCache = {};    /* user_id -> { nick, handle, avatar_url } */
+
+/* The Supabase client, or null when the CDN script did not load — every
+   server call goes through here, so the app keeps working locally. */
+function sb(){
+  if (typeof window === 'undefined' || !window.supabase) return null;
+  if (!sbClient) {
+    try { sbClient = window.supabase.createClient(SB_URL, SB_ANON_KEY); }
+    catch (e) { return null; }
+  }
+  return sbClient;
+}
+
 const DC = ['#4B7F9F', '#E05A47', '#EB7A2D', '#6E946B', '#D9B44A']; // dancheong
 
 /* Free round dancheong stickers for the diaries — one per post. The artwork is
@@ -111,6 +139,14 @@ const T = {
     emptyHomeCta:'Write the first diary',
     posts:'Diaries', likes:'Likes', followed:'Together as Kemi \ud83d\udc9b', unfollowed:'Follow',
     offline:'You are offline \u2014 showing saved diaries', updated:'Feed refreshed',
+    loginGoogle:'Sign in with Google', logout:'Sign out',
+    authGoogleOff:'Google sign-in is still being set up \u2014 please try again shortly',
+    authSignedIn:'Signed in',
+    composeSharedHint:'Shared to the Kemi feed for everyone.',
+    postSharedFail:'Saved on this device \u2014 sharing failed, will try again later',
+    sharedOffline:'Couldn\u2019t load the shared feed \u2014 showing diaries saved on this device',
+    commentLogin:'Sign in to leave a reply',
+    sharedFeed:'Shared feed',
     deleteComment:'Delete',
     dateLocale:'en-US', needText:'Write something first \u2728',
     shop:'MOMO Shop', shopSub:'The tsundere shop where Momo sells only to Kemi',
@@ -216,6 +252,14 @@ const T = {
     emptyHomeCta:'첫 다이어리 쓰기',
     posts:'다이어리', likes:'좋아요', followed:'케미로 함께하는 중 \ud83d\udc9b', unfollowed:'팔로우',
     offline:'오프라인 \u2014 저장된 다이어리를 보여드려요', updated:'피드를 새로 불러왔어요',
+    loginGoogle:'Google로 로그인', logout:'로그아웃',
+    authGoogleOff:'구글 로그인이 아직 준비 중이에요 \u2014 잠시 뒤 다시 해주세요',
+    authSignedIn:'로그인됨',
+    composeSharedHint:'공유 피드에 모두에게 보여져요.',
+    postSharedFail:'이 기기에 저장했어요 \u2014 공유에 실패했어요. 나중에 다시 시도할게요',
+    sharedOffline:'공유 피드를 불러오지 못했어요 \u2014 이 기기에 저장된 글을 보여드려요',
+    commentLogin:'댓글을 남기려면 로그인해 주세요',
+    sharedFeed:'공유 피드',
     deleteComment:'삭제',
     dateLocale:'ko-KR', needText:'내용을 먼저 써주세요 \u2728',
     shop:'모모 샵', shopSub:'츤데레 모모가 케미들에게만 파는 샵',
@@ -1035,6 +1079,7 @@ function load(){
       me: { nick: "KOMI's Unnie", handle: '@me', following: false, bio: '', avatar: null },
       diaries: [],
       filterTag: null, searchQuery: '', meTab: 'mine',
+      migratedIds: [], likedServer: {},
     };
     save(d);
   }
@@ -1048,18 +1093,15 @@ function load(){
       save(d);
     }
   }
-  /* First visit: seed the welcome diaries so the feed is not empty. Only
-     when the feed is empty and we have never seeded before — a user who
-     deletes everything is not given them back, and a user with their own
-     posts never gets them mixed in. */
-  if (Array.isArray(d.diaries) && d.diaries.length === 0 && !d.starterSeeded) {
-    d.diaries = starterDiaries();
-    d.starterSeeded = true;
-    save(d);
-  }
+  /* First visit: the welcome diaries are seeded only as an offline
+     fallback, once the shared feed has been tried (see
+     seedStartersIfNeeded) — a visitor who can reach the server sees the
+     shared intro posts instead, never these. */
   if (typeof d.filterTag !== 'string') d.filterTag = null;
   if (typeof d.searchQuery !== 'string') d.searchQuery = '';
   if (d.meTab !== 'mine' && d.meTab !== 'likes') d.meTab = 'mine';
+  if (!Array.isArray(d.migratedIds)) d.migratedIds = [];
+  if (!d.likedServer || typeof d.likedServer !== 'object') d.likedServer = {};
   if (!d.me || typeof d.me !== 'object') d.me = { nick: "KOMI's Unnie", handle: '@me', following: false };
   if (typeof d.me.handle !== 'string' || !d.me.handle) d.me.handle = '@me';
   if (typeof d.me.following !== 'boolean') d.me.following = false;
@@ -1079,17 +1121,339 @@ function save(d){
   }
 }
 
-function findPost(id){ return state.diaries.find(p => p.id === id) || null; }
+function findPost(id){ return state.diaries.find(p => p.id === id) || serverPosts.find(p => p.id === id) || null; }
+
+/* ---------- shared feed: server rows, auth, migration ----------
+   The diaries everyone sees live in Supabase; this device keeps its own
+   copy as a backup and as the offline fallback. Reads are anonymous;
+   writing to the server needs a Google sign-in (the server's own rules).
+   When the Supabase script did not load, or the feed cannot be reached,
+   every call below gives up quietly and the app keeps working locally. */
+
+function isStarterPost(p){
+  return !!(p && typeof p.id === 'string' && p.id.indexOf('welcome-') === 0);
+}
+
+const newServerId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : uid();
+
+/* A server row, in the shape the feed already renders. Server posts are
+   read-only here in v1: likes stay on this device, and only the author
+   (canDelete) may take one down. */
+function serverRowToPost(row){
+  const ts = row.created_at ? new Date(row.created_at).getTime() : Date.now();
+  const liked = !!(state && state.likedServer && state.likedServer[row.id]);
+  const owned = !!(authUser && row.user_id && row.user_id === authUser.id);
+  return {
+    id: row.id, nick: row.nick || "KOMI's Unnie", handle: row.handle || '@ajakstudio.lab',
+    avatar: row.avatar_url || null, body: row.text || '',
+    tags: Array.isArray(row.tags) ? row.tags : [],
+    sticker: Number(row.sticker) || 0,
+    media: [], photos: Array.isArray(row.media_urls) ? row.media_urls.filter(u => typeof u === 'string') : [],
+    translations: {}, mine: owned, owned: owned, canDelete: owned,
+    verified: false, ts: ts, likes: (Number(row.likes_count) || 0) + (liked ? 1 : 0), liked: liked,
+    reposts: 0, reposted: false, comments: [], commentsLoaded: false,
+    server: true, user_id: row.user_id || null,
+  };
+}
+
+/* Home, search and My Diary all read through here: the shared feed, plus
+   this device's own diaries that are not on the server yet. While the
+   server has not loaded, the local welcome diaries stand in as before. */
+function allPosts(){
+  let list = state.diaries.slice();
+  if (serverLoaded) {
+    list = list.filter(p => !isStarterPost(p) && !p.migrated);
+    return list.concat(serverPosts);
+  }
+  return list;
+}
+
+/* The row a local diary becomes on the server. Column names follow the real
+   diaries table: text (not body), media_urls (not photos), no reposts. */
+function buildDiariesInsert(p, mediaUrls){
+  return {
+    id: newServerId(),
+    user_id: authUser ? authUser.id : null,
+    nick: (p.nick || '').trim() || "KOMI's Unnie",
+    handle: (p.handle && p.handle !== '@me') ? p.handle : '@ajakstudio.lab',
+    text: p.body || '',
+    tags: Array.isArray(p.tags) ? p.tags : [],
+    media_urls: mediaUrls || [],
+    sticker: validSticker(p.sticker) || 0,
+  };
+}
+
+/* Everything attached to a local diary, as blobs ready to upload — plus any
+   photo that is already a remote URL, which needs no upload at all. A photo
+   whose blob is gone is skipped; a failed upload stops the whole share, so
+   a diary never goes up without its pictures. */
+async function collectPostMedia(p){
+  const blobs = [], remote = [];
+  const push = async (blob, kind) => { if (blob) blobs.push({ blob, kind: kind || 'image' }); };
+  if (Array.isArray(p.media)) {
+    for (const m of p.media) {
+      if (!m) continue;
+      if (m.data) {
+        if (typeof m.data === 'string' && m.data.indexOf('data:') === 0) {
+          try { await push(await (await fetch(m.data)).blob(), m.kind); } catch (e) {}
+        } else if (typeof m.data === 'string' && /^https?:\/\//i.test(m.data)) remote.push(m.data);
+        continue;
+      }
+      if (m.id) {
+        try { const rec = await mediaGet(m.id); if (rec && rec.blob) await push(rec.blob, rec.kind || m.kind); } catch (e) {}
+      }
+    }
+  }
+  if (Array.isArray(p.photos)) {
+    for (const src of p.photos) {
+      if (typeof src !== 'string') continue;
+      if (src.indexOf('data:') === 0) {
+        try { await push(await (await fetch(src)).blob(), 'image'); } catch (e) {}
+      } else if (/^https?:\/\//i.test(src)) remote.push(src);
+      /* a bundled './img/…' path belongs to the welcome diaries, which never migrate */
+    }
+  }
+  return { blobs, remote };
+}
+
+function extForBlob(blob, kind){
+  const type = String((blob && blob.type) || '');
+  if (/jpeg/i.test(type)) return 'jpg';
+  if (/png/i.test(type)) return 'png';
+  if (/webp/i.test(type)) return 'webp';
+  if (/gif/i.test(type)) return 'gif';
+  if (/quicktime/i.test(type)) return 'mov';
+  if (/webm/i.test(type)) return 'webm';
+  if (/mp4/i.test(type)) return 'mp4';
+  return kind === 'video' ? 'mp4' : 'jpg';
+}
+
+/* One attachment into the public komi-media bucket. Returns the public URL,
+   or null when it did not go up (too big, or the bucket said no). */
+async function uploadMediaToBucket(blob, kind){
+  const client = sb();
+  if (!client || !authUser || !blob) return null;
+  if (blob.size > SB_MAX_BYTES) return null;
+  const path = authUser.id + '/' + newServerId() + '.' + extForBlob(blob, kind);
+  try {
+    const { error } = await client.storage.from(SB_BUCKET).upload(path, blob, {
+      contentType: blob.type || (kind === 'video' ? 'video/mp4' : 'image/jpeg'), upsert: false,
+    });
+    if (error) return null;
+    const { data } = client.storage.from(SB_BUCKET).getPublicUrl(path);
+    return data ? data.publicUrl : null;
+  } catch (e) { return null; }
+}
+
+/* A local diary onto the server. Returns the server id, or null when
+   anything failed — the local copy stays, and the next sign-in tries again. */
+async function sharePostToServer(p){
+  const client = sb();
+  if (!client || !authUser || !p || p.server) return null;
+  try {
+    const { blobs, remote } = await collectPostMedia(p);
+    const urls = remote.slice();
+    for (const it of blobs) {
+      const url = await uploadMediaToBucket(it.blob, it.kind);
+      if (!url) return null;
+      urls.push(url);
+    }
+    const row = buildDiariesInsert(p, urls);
+    const { error } = await client.from('diaries').insert(row);
+    if (error) return null;
+    return row.id;
+  } catch (e) { return null; }
+}
+
+/* Moving day: her own diaries that live only on this device go to the
+   server, one by one, the first time she signs in. A diary that made it is
+   marked migrated so it is never sent twice; one that failed stays local
+   and is tried again at the next sign-in. */
+async function migrateLocalPosts(){
+  if (!sb() || !authUser || migrationDone) return 0;
+  migrationDone = true;
+  if (!Array.isArray(state.migratedIds)) state.migratedIds = [];
+  let count = 0;
+  for (const p of state.diaries.slice()) {
+    if (!p || !p.mine || p.server || p.migrated || isStarterPost(p)) continue;
+    if (state.migratedIds.indexOf(p.id) >= 0) { p.migrated = true; continue; }
+    const serverId = await sharePostToServer(p);
+    if (serverId) {
+      p.migrated = true; p.serverId = serverId;
+      state.migratedIds.push(p.id);
+      count++;
+    }
+  }
+  save(state);
+  if (count) await loadServerFeed();
+  return count;
+}
+
+/* The shared feed, newest first. On success the local welcome diaries go
+   away — the server's own intro posts take their place. On failure the
+   welcome diaries stand in (see seedStartersIfNeeded) and the feed says so. */
+async function loadServerFeed(){
+  const client = sb();
+  if (!client) { serverFailed = true; seedStartersIfNeeded(); render(); return; }
+  try {
+    const { data, error } = await client.from('diaries').select('*').order('created_at', { ascending: false }).limit(60);
+    if (error) throw error;
+    serverPosts = (data || []).map(serverRowToPost);
+    serverLoaded = true; serverFailed = false;
+    const before = state.diaries.length;
+    state.diaries = state.diaries.filter(p => !isStarterPost(p));
+    if (state.diaries.length !== before) save(state);
+    render();
+  } catch (e) {
+    serverFailed = true;
+    seedStartersIfNeeded();
+    render();
+  }
+}
+
+/* Offline fallback: only when the feed is empty and the welcome diaries
+   have never been seeded — never mixed into a feed that already has posts. */
+function seedStartersIfNeeded(){
+  if (Array.isArray(state.diaries) && state.diaries.length === 0 && !state.starterSeeded) {
+    state.diaries = starterDiaries();
+    state.starterSeeded = true;
+    save(state);
+  }
+}
+
+function setAuthUser(u){ authUser = u || null; }
+
+async function initAuth(){
+  const client = sb();
+  if (!client) return;
+  try {
+    const { data } = await client.auth.getSession();
+    setAuthUser(data && data.session ? data.session.user : null);
+    client.auth.onAuthStateChange((_event, session) => {
+      const u = session ? session.user : null;
+      const was = authUser ? authUser.id : null;
+      setAuthUser(u);
+      if ((u ? u.id : null) !== was) {
+        render();
+        if (u) { upsertProfile(); migrateLocalPosts(); loadServerFeed(); }
+      }
+    });
+  } catch (e) {}
+}
+
+/* Google sign-in opens in the browser and comes back to this page. When the
+   Google provider is not enabled on the server yet, this fails softly with
+   a "try again shortly" note instead of a broken page. */
+async function signInWithGoogle(){
+  const client = sb();
+  if (!client) { toast(t('authGoogleOff')); return; }
+  try {
+    const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split('#')[0] } });
+    if (error) throw error;
+  } catch (e) { toast(t('authGoogleOff')); }
+}
+
+async function signOut(){
+  const client = sb();
+  if (client) { try { await client.auth.signOut(); } catch (e) {} }
+  setAuthUser(null);
+  render();
+}
+
+/* Her server profile, so replies show a name and a face. Best-effort: when
+   the server says no, sign-in and posting still work, and replies fall back
+   to 'Kemi'. */
+async function upsertProfile(over){
+  const client = sb();
+  if (!client || !authUser) return;
+  const md = authUser.user_metadata || {};
+  const o = over || {};
+  const nick = String(o.nick || md.full_name || md.name || state.me.nick || "KOMI's Unnie").trim();
+  const handle = o.handle || ((md.preferred_username || md.user_name) ? '@' + (md.preferred_username || md.user_name) : null)
+    || (state.me.handle && state.me.handle !== '@me' ? state.me.handle : '@ajakstudio.lab');
+  let avatar = o.avatar_url || md.avatar_url || md.picture || null;
+  if (avatar && !/^https?:\/\//i.test(avatar)) avatar = null;
+  try {
+    await client.from('profiles').upsert({ id: authUser.id, nick, handle, avatar_url: avatar }, { onConflict: 'id' });
+  } catch (e) {}
+}
+
+async function fetchProfiles(ids){
+  const out = {};
+  const missing = (ids || []).filter(id => id && !profileCache[id]);
+  if (missing.length && sb()) {
+    try {
+      const { data } = await sb().from('profiles').select('id,nick,handle,avatar_url').in('id', missing);
+      (data || []).forEach(r => { profileCache[r.id] = r; });
+    } catch (e) {}
+  }
+  (ids || []).forEach(id => { if (profileCache[id]) out[id] = profileCache[id]; });
+  return out;
+}
+
+/* Replies on a shared diary, oldest first. The comments table carries no
+   names — each reply's author is read from profiles by user_id. */
+async function loadServerComments(p){
+  const client = sb();
+  if (!client || !p || !p.server) return;
+  try {
+    const { data, error } = await client.from('diary_comments').select('*').eq('diary_id', p.id).order('created_at', { ascending: true });
+    if (error) throw error;
+    const rows = data || [];
+    const ids = Array.from(new Set(rows.map(r => r.user_id).filter(Boolean)));
+    const authors = await fetchProfiles(ids);
+    p.comments = rows.map(r => {
+      const a = authors[r.user_id] || {};
+      return {
+        id: r.id, server: true, user_id: r.user_id,
+        nick: a.nick || 'Kemi', handle: a.handle || '', avatar: a.avatar_url || null,
+        text: r.text || r.body || '', ts: r.created_at ? new Date(r.created_at).getTime() : Date.now(),
+        mine: !!(authUser && r.user_id === authUser.id),
+      };
+    });
+    p.commentsLoaded = true;
+  } catch (e) { p.commentsLoaded = false; }
+}
+
+async function postServerComment(p, text){
+  const client = sb();
+  if (!client || !authUser) return null;
+  const row = { id: newServerId(), diary_id: p.id, user_id: authUser.id, text: text, body: text, is_private: false };
+  try {
+    const { error } = await client.from('diary_comments').insert(row);
+    if (error) return null;
+    return row;
+  } catch (e) { return null; }
+}
+
+async function deleteServerPost(p){
+  const client = sb();
+  if (client) { try { await client.from('diaries').delete().eq('id', p.id); } catch (e) {} }
+  serverPosts = serverPosts.filter(x => x.id !== p.id);
+  render(); toast(t('deleted'));
+}
+
+async function initSharedFeed(){
+  await initAuth();
+  await loadServerFeed();
+  if (authUser) await migrateLocalPosts();
+}
 
 /* ---------- comments ---------- */
 function addComment(pid, text){
   const p = findPost(pid); if (!p) return;
-  p.comments.push({ id: 'c' + uid(), nick: state.me.nick, handle: state.me.handle, text, ts: Date.now() });
+  p.comments.push({ id: 'c' + uid(), nick: state.me.nick, handle: state.me.handle, text, ts: Date.now(), mine: true });
   save(state); render();
 }
 
 function deleteComment(pid, cid){
   const p = findPost(pid); if (!p) return;
+  const c = (p.comments || []).find(x => x.id === cid);
+  /* a reply on the shared feed is taken down on the server too */
+  if (c && c.server) {
+    const client = sb();
+    if (client) { client.from('diary_comments').delete().eq('id', cid).then(() => {}).catch(() => {}); }
+  }
   p.comments = p.comments.filter(c => c.id !== cid);
   save(state); render();
 }
@@ -1383,6 +1747,7 @@ function saveProfile(){
     });
   });
   save(state);
+  if (authUser) upsertProfile({ nick: state.me.nick, handle: state.me.handle });
   closeSheet($('#profileSheet'));
   render();
   toast(t('profileSaved'));
@@ -1445,6 +1810,9 @@ function syncComposeMode(){
   const title = $('#composeTitle'), submit = $('#composeSubmit');
   if (title) title.textContent = t(editing ? 'editPost' : 'newPost');
   if (submit) submit.textContent = t(editing ? 'save' : 'publish');
+  /* signed in, a new diary is shared; otherwise it stays on this device */
+  const hint = $('#composeHint');
+  if (hint) hint.textContent = t(authUser && !editing ? 'composeSharedHint' : 'composeHint');
 }
 
 function openEditPost(p){
@@ -1615,6 +1983,15 @@ async function submitPost(){
   state.diaries.unshift(p);
   state.me.nick = nick;
   save(state);
+  /* shared feed: the same diary goes to the server when signed in. The local
+     copy stays as the backup, and is hidden once the server copy arrives. */
+  if (authUser) {
+    const localPost = p;
+    sharePostToServer(localPost).then(serverId => {
+      if (serverId) { localPost.migrated = true; localPost.serverId = serverId; save(state); loadServerFeed(); }
+      else toast(t('postSharedFail'));
+    });
+  }
   draftMedia = [];
   editPostId = null;
   closeSheet($('#composeSheet'));
@@ -1628,6 +2005,7 @@ async function submitPost(){
 async function submitEdit(){
   const p = findPost(editPostId);
   if (!p) { editPostId = null; closeSheet($('#composeSheet')); return; }
+  if (p.server) { editPostId = null; closeSheet($('#composeSheet')); return; }   /* shared diaries are not edited in v1 */
   const nick = ($('#nickInput').value || '').trim() || p.nick || "KOMI's Unnie";
   const body = ($('#bodyInput').value || '').trim();
   if (!body) { toast(t('needText')); return; }
@@ -1918,7 +2296,7 @@ let currentView = 'home';
 let deepLinkedId = null;
 
 function visiblePosts(){
-  let list = state.diaries.slice();
+  let list = allPosts();
   if (currentView === 'search') {
     const q = (state.searchQuery || '').trim().toLowerCase();
     const tag = state.filterTag;
@@ -1926,7 +2304,7 @@ function visiblePosts(){
     if (tag) list = list.filter(p => p.tags.includes(tag));
   } else if (currentView === 'me') {
     if (state.meTab === 'likes') { list = list.filter(p => p.liked); }
-    else { list = list.filter(p => p.mine); }
+    else { list = list.filter(p => p.mine || p.owned); }
   }
   return list.sort((a, b) => b.ts - a.ts);
 }
@@ -2004,7 +2382,9 @@ function isMeWriter(p){
   if (!p) return false;
   if (p.mine || p.me) return true;
   const handle = state && state.me ? state.me.handle : '@me';
-  return !!p.handle && p.handle === handle;
+  if (!!p.handle && p.handle === handle) return true;
+  /* her shared posts carry the studio handle, not the '@me' placeholder */
+  return p.handle === '@ajakstudio.lab';
 }
 
 function profileAvatarSrc(){
@@ -2072,7 +2452,7 @@ function commentsHTML(p){
     + '<span class="comment-author">' + esc(c.nick) + '</span>'
     + '<span class="comment-time">' + timeAgo(c.ts) + '</span></div>'
     + '<p class="comment-text">' + esc(c.text) + '</p>'
-    + (c.nick === state.me.nick ? '<button type="button" class="comment-del" data-del-comment="' + escAttr(c.id) + '">' + t('deleteComment') + '</button>' : '')
+    + (c.mine || c.nick === state.me.nick ? '<button type="button" class="comment-del" data-del-comment="' + escAttr(c.id) + '">' + t('deleteComment') + '</button>' : '')
     + '</div></div>'
   )).join('');
 }
@@ -2685,8 +3065,8 @@ function postHTML(p){
     +   '<button type="button" class="act" data-act="comment">' + ICO.bubble + '<span class="cnt">' + (p.comments.length || '') + '</span></button>'
     +   '<button type="button" class="act' + (p.reposted ? ' is-reposted' : '') + '" data-act="repost" aria-pressed="' + (p.reposted ? 'true' : 'false') + '">' + ICO.repeat() + '<span class="cnt">' + (p.reposts || '') + '</span></button>'
     +   '<button type="button" class="act" data-act="share">' + ICO.send + '</button>'
-    +   (p.mine ? '<span class="post-tools">'
-    +   '<button type="button" class="act" data-act="edit" aria-label="' + escAttr(t('edit')) + '" title="' + escAttr(t('edit')) + '"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.2L19.1 9.1a2.35 2.35 0 0 0-3.3-3.3L4.9 16.7Z"/><path d="M14.4 7.2l2.4 2.4"/></svg></button>'
+    +   ((p.mine || p.canDelete) ? '<span class="post-tools">'
+    +   ((p.mine && !p.server) ? '<button type="button" class="act" data-act="edit" aria-label="' + escAttr(t('edit')) + '" title="' + escAttr(t('edit')) + '"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.2L19.1 9.1a2.35 2.35 0 0 0-3.3-3.3L4.9 16.7Z"/><path d="M14.4 7.2l2.4 2.4"/></svg></button>' : '')
     +   '<button type="button" class="act" data-act="delete" aria-label="Delete"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9 7V4.5h6V7"/></svg></button>'
     +   '</span>' : '')
     + '</div>'
@@ -2727,6 +3107,23 @@ function emptyHomeHTML(){
   );
 }
 
+/* The sign-in row in My Diary: Google in, and the signed-in name with the
+   way out. It reuses the Kemi Promise row, so nothing new is drawn. */
+function authRowHTML(){
+  if (authUser) {
+    const md = authUser.user_metadata || {};
+    const name = md.full_name || md.name || authUser.email || '';
+    return '<button type="button" class="promise-row" data-auth-logout="1">'
+      + '<span class="promise-row-ico" aria-hidden="true">\u2713</span>'
+      + '<span class="promise-row-copy"><b>' + esc(name) + '</b><span>' + esc(t('authSignedIn')) + ' \u00b7 ' + esc(t('logout')) + '</span></span>'
+      + '<span class="promise-row-go" aria-hidden="true">\u203a</span></button>';
+  }
+  return '<button type="button" class="promise-row" data-auth-login="1">'
+    + '<span class="promise-row-ico" aria-hidden="true">G</span>'
+    + '<span class="promise-row-copy"><b>' + esc(t('loginGoogle')) + '</b><span>' + esc(t('sharedFeed')) + '</span></span>'
+    + '<span class="promise-row-go" aria-hidden="true">\u203a</span></button>';
+}
+
 function renderMain(){
   const main = $('#main');
   const v = currentView;
@@ -2739,6 +3136,7 @@ function renderMain(){
       '<div class="feed-head-pad"></div>'
       + matchInviteHTML()
       + todayBannerHTML()
+      + (serverFailed ? '<div class="filter-note">' + esc(t('sharedOffline')) + '</div>' : '')
       + (posts.length ? posts.map(postHTML).join('') : emptyHomeHTML());
     return;
   }
@@ -2762,8 +3160,9 @@ function renderMain(){
     return;
   }
   if (v === 'me') {
-    const mine = state.diaries.filter(p => p.mine).length;
-    const liked = state.diaries.filter(p => p.liked).length;
+    const all = allPosts();
+    const mine = all.filter(p => p.mine || p.owned).length;
+    const liked = all.filter(p => p.liked).length;
     const isLikes = state.meTab === 'likes';
     const bio = (state.me.bio || '').trim();
     main.innerHTML =
@@ -2781,6 +3180,7 @@ function renderMain(){
       +   '<button class="pill me-card-edit" type="button" data-profile-edit="1">'
       +     ICO.pencil + '<span>' + esc(t('profileEdit')) + '</span></button>'
       + '</section>'
+      + authRowHTML()
       /* the community guidelines sit here, in the profile area, not on the feed */
       + '<button type="button" class="promise-row" data-kemi-promise="1" aria-haspopup="dialog">'
       +   '<span class="promise-row-ico" aria-hidden="true">📜</span>'
@@ -2817,7 +3217,7 @@ function refreshResultsKeepFocus(){
    Only while no tag has been written at all does the recommended set stand in. */
 function topTags(){
   const m = new Map();
-  state.diaries.forEach(p => {
+  allPosts().forEach(p => {
     (p.tags || []).forEach(tg => {
       if (!tg) return;
       const e = m.get(tg) || { tag: tg, count: 0, last: 0 };
@@ -2850,6 +3250,12 @@ function onMainClick(e){
   /* 👤 her own profile card in My Diary */
   const profileBtn = target.closest('[data-profile-edit]');
   if (profileBtn) { openProfileSheet(); return; }
+
+  /* Google sign-in for the shared feed, in My Diary */
+  const authLoginBtn = target.closest('[data-auth-login]');
+  if (authLoginBtn) { signInWithGoogle(); return; }
+  const authLogoutBtn = target.closest('[data-auth-logout]');
+  if (authLogoutBtn) { signOut(); return; }
 
   /* 📜 Kemi Promise — the button in My Diary and the link inside every warning */
   const promiseBtn = target.closest('[data-kemi-promise]');
@@ -2929,13 +3335,34 @@ function onMainClick(e){
     const p = findPost(post.dataset.pid);
     if (!p) return;
     const act = actBtn.dataset.act;
-    if (act === 'like') { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; if (p.likes < 0) p.likes = 0; save(state); render(); }
+    if (act === 'like') {
+      p.liked = !p.liked; p.likes += p.liked ? 1 : -1; if (p.likes < 0) p.likes = 0;
+      /* likes stay on this device in v1: a shared diary's like is remembered by id */
+      if (p.server) {
+        if (!state.likedServer) state.likedServer = {};
+        if (p.liked) state.likedServer[p.id] = true; else delete state.likedServer[p.id];
+      }
+      save(state); render();
+    }
     else if (act === 'repost') { p.reposted = !p.reposted; p.reposts += p.reposted ? 1 : -1; if (p.reposts < 0) p.reposts = 0; save(state); render(); toast(t(p.reposted ? 'reposted' : 'unreposted')); }
     else if (act === 'share') { sharePost(p); }
     else if (act === 'edit') { openEditPost(p); }
-    else if (act === 'comment') { const box = post.querySelector('.comments'); box.hidden = false; const inp = box.querySelector('.comment-input'); inp.focus(); box.scrollIntoView({ block: 'nearest' }); }
+    else if (act === 'comment') {
+      const box = post.querySelector('.comments');
+      /* a shared diary's replies are read from the server on first opening */
+      if (p.server && !p.commentsLoaded) {
+        loadServerComments(p).then(() => {
+          render();
+          const el = document.getElementById('p-' + p.id);
+          if (el) { const b = el.querySelector('.comments'); if (b) { b.hidden = false; const inp = b.querySelector('.comment-input'); if (inp) inp.focus(); } }
+        });
+        return;
+      }
+      box.hidden = false; const inp = box.querySelector('.comment-input'); inp.focus(); box.scrollIntoView({ block: 'nearest' });
+    }
     else if (act === 'delete') {
       if (confirm(t('confirmDelete'))) {
+        if (p.server) { deleteServerPost(p); return; }
         (p.media || []).forEach(m => {
           if (!m || !m.id) return;
           mediaDel(m.id);
@@ -2962,6 +3389,20 @@ function onMainSubmit(e){
   const bad = checkKemi(text);
   if (bad) { showCommentWarn(form, bad.kind); return; }
   clearCommentWarn(form);
+  const p = findPost(pid);
+  /* a reply on a shared diary goes to the server, and needs a sign-in */
+  if (p && p.server) {
+    if (!authUser) { toast(t('commentLogin')); return; }
+    inp.value = '';
+    postServerComment(p, text).then(row => {
+      if (!row) { toast(t('postSharedFail')); return; }
+      p.comments.push({ id: row.id, server: true, user_id: authUser.id, nick: state.me.nick, handle: state.me.handle, avatar: profileAvatarSrc(), text, ts: Date.now(), mine: true });
+      save(state); render();
+      const el = document.getElementById('p-' + pid);
+      if (el) { const b = el.querySelector('.comments'); if (b) b.hidden = false; }
+    });
+    return;
+  }
   addComment(pid, text);
 }
 
@@ -3161,6 +3602,7 @@ function boot(){
 
   ensureMedia();
   resolveShopMedia();
+  initSharedFeed();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
