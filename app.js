@@ -131,7 +131,7 @@ const T = {
     like:'Like', repost:'Repost', share:'Share', copyLink:'Copy link', copied:'Link copied \ud83d\udd17',
     sharedTo:'Shared \ud83d\ude4c', shareFail:'Could not share \ud83d\ude22',
     reposted:'Reposted \ud83c\udf8a', unreposted:'Repost removed',
-    deleted:'Deleted', confirmDelete:'Delete this diary?',
+    deleted:'Deleted', confirmDelete:'Delete this diary?', discardDraft:'Discard this draft?',
     myPosts:'My diaries', myLikes:'Liked',
     myTitle:'My Diary', searchTitle:'Search', searchPlaceholder:'Search text or #tag',
     trending:'Dancheong tags', popTags:'Popular tags', results:'Results', clearFilter:'Show all',
@@ -248,7 +248,7 @@ const T = {
     like:'좋아요', repost:'리포스트', share:'공유', copyLink:'링크 복사', copied:'링크를 복사했어요 \ud83d\udd17',
     sharedTo:'공유했어요 \ud83d\ude4c', shareFail:'공유할 수 없어요 \ud83d\ude22',
     reposted:'리포스트했어요 \ud83c\udf8a', unreposted:'리포스트를 취소했어요',
-    deleted:'삭제했어요', confirmDelete:'이 다이어리를 삭제할까요?',
+    deleted:'삭제했어요', confirmDelete:'이 다이어리를 삭제할까요?', discardDraft:'작성 중인 글을 버릴까요?',
     myPosts:'내 다이어리', myLikes:'좋아요',
     myTitle:'내 다이어리', searchTitle:'검색', searchPlaceholder:'본문이나 #태그 검색',
     trending:'단청 태그', popTags:'인기 태그', results:'검색 결과', clearFilter:'전체 보기',
@@ -2421,6 +2421,16 @@ function openSheet(sheet){
   scrim.hidden = false; sheet.hidden = false;
   requestAnimationFrame(() => { scrim.classList.add('is-open'); sheet.classList.add('is-open'); });
 }
+/* Cancelling the compose sheet throws a draft away: ask first when there is
+   something to lose (words typed or media attached). An empty sheet closes
+   straight away, exactly as before. Other ways of closing the sheet —
+   after posting, the backdrop, Escape — are untouched. */
+function cancelCompose(){
+  const body = $('#bodyInput');
+  const hasText = !!(body && body.value.trim().length);
+  if ((hasText || draftMedia.length) && !confirm(t('discardDraft'))) return;
+  closeSheet($('#composeSheet'));
+}
 function closeSheet(sheet){
   const scrim = $('#scrim');
   scrim.classList.remove('is-open'); sheet.classList.remove('is-open');
@@ -2616,7 +2626,7 @@ function mediaHTML(p){
     const src = safeSrc(it.url);
     if (it.kind === 'video') {
       inner += src
-        ? '<video class="ph-video" src="' + escAttr(src) + '" controls playsinline webkit-playsinline preload="metadata" data-video="' + i + '"></video>'
+        ? '<video class="ph-video" src="' + escAttr(src) + '" controls playsinline webkit-playsinline preload="auto" data-video="' + i + '"></video>'
         : '<div class="ph-skel ph-video-skel"><span>\u25b6</span></div>';
     } else {
       inner += src
@@ -3611,9 +3621,13 @@ function buildLangMenu(){
 }
 
 function bind(){
+  /* birth years stop at this year, not a year frozen in the markup */
+  const thisYear = String(new Date().getFullYear());
+  ['#starYear', '#myYear'].forEach(sel => { const y = $(sel); if (y) y.max = thisYear; });
+
   $('#composeBtn').addEventListener('click', () => openCompose());
   $('#composeBtn2').addEventListener('click', () => openCompose());
-  $('#composeCancel').addEventListener('click', () => closeSheet($('#composeSheet')));
+  $('#composeCancel').addEventListener('click', cancelCompose);
   $('#scrim').addEventListener('click', () => {
     if (!$('#promiseSheet').hidden) { closePromiseSheet(); return; }
     if (!$('#composeSheet').hidden) closeSheet($('#composeSheet'));

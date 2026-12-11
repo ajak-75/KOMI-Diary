@@ -42,6 +42,7 @@
 <link rel="stylesheet" href="./styles.css?v=30">
 </head>
 <body>
+<noscript><div style="max-width:560px;margin:48px auto;padding:24px;text-align:center;font-family:sans-serif;line-height:1.7;"><p><strong>KOMI's K-Culture Diary</strong></p><p>이 다이어리를 사용하려면 JavaScript를 켜주세요.<br>Please enable JavaScript to use this diary.</p></div></noscript>
 <div class="app" id="app">
 
   <header class="topbar" id="topbar">
@@ -109,7 +110,7 @@
     <div class="compose-row">
       <img class="avatar avatar-40" id="composeAvatar" src="./img/komi-avatar.jpg" alt="" width="40" height="40">
       <div class="compose-fields">
-        <input id="nickInput" class="nick-input" type="text" maxlength="28" autocomplete="nickname" placeholder="KOMI's Unnie" aria-label="Nickname">
+        <input id="nickInput" class="nick-input" type="text" maxlength="20" autocomplete="nickname" placeholder="KOMI's Unnie" aria-label="Nickname">
         <textarea id="bodyInput" class="body-input" rows="5" maxlength="500" placeholder="How is life where you are today?" aria-label="Post text"></textarea>
         <div class="compose-under">
           <input id="tagInput" class="tag-input" type="text" maxlength="80" placeholder="#MyCity #DailyVibes" aria-label="Tags">
@@ -277,6 +278,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="./i18n-world.js?v=30"></script>
-<script src="./app.js?v=37"></script>
+<script src="./app.js?v=38"></script>
 </body>
 </html>
