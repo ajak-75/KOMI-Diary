@@ -876,7 +876,8 @@ function clearUrlLang(){
   try { history.replaceState(null, '', url); } catch (e) {}
 }
 
-function getLang(){ return urlLang() || pickedLang() || deviceLang(); }
+/* v42: phone language only — a language picked by hand is never used */
+function getLang(){ return urlLang() || deviceLang(); }
 
 function isRTL(code){ return RTL.indexOf(String(code || '').split('-')[0]) >= 0; }
 
@@ -3848,6 +3849,8 @@ function bind(){
 }
 
 function boot(){
+  /* v42: phone language only — forget any language picked by hand earlier */
+  try { localStorage.removeItem(LANG_KEY); } catch (e) {}
   buildLangMenu();
   load();
   loadShop();
