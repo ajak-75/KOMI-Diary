@@ -183,7 +183,7 @@ const T = {
     matchGo:'See our Kemi \u2728',
     matchNeedName:'Tell us your favorite star first \u2728',
     matchNeedDate:'Please fill in both birthdays',
-    matchBadDate:'That date doesn\u2019t exist \u2014 check the month and day', matchYear:'Put the year in four digits (e.g. 1997)',
+    matchBadDate:'That date doesn\u2019t exist \u2014 check the month and day', matchYear:'Put the year in four digits (e.g. 1997)', matchYearFuture:'The year can\u2019t be later than this year',
     matchScoreL:'Kemi score', matchMyZodiac:'My sign', matchStarZodiac:'Bias\u2019s sign',
     matchColorL:'Today\u2019s lucky Obangsaek',
     matchShare:'Brag on my diary', matchFilled:'Filled in \u2014 edit it your way, then post \ud83c\udf8a',
@@ -300,7 +300,7 @@ const T = {
     matchGo:'궁합 보기 ✨',
     matchNeedName:'최애 스타 이름을 먼저 알려 주세요 ✨',
     matchNeedDate:'두 사람의 생년월일을 모두 넣어 주세요',
-    matchBadDate:'없는 날짜예요 · 월과 일을 확인해 주세요', matchYear:'연도는 4자리로 넣어 주세요 (예: 1997)',
+    matchBadDate:'없는 날짜예요 · 월과 일을 확인해 주세요', matchYear:'연도는 4자리로 넣어 주세요 (예: 1997)', matchYearFuture:'연도는 올해보다 늦을 수 없어요',
     matchScoreL:'케미 지수', matchMyZodiac:'내 띠', matchStarZodiac:'최애 띠',
     matchColorL:'오늘의 행운 오방색',
     matchShare:'다이어리에 자랑하기', matchFilled:'본문과 태그를 채웠어요 · 마음대로 고쳐서 올려 주세요 🎊',
@@ -2388,7 +2388,8 @@ function onMatchGo(){
   if (!star) { toast(t('matchNeedName')); $('#starNameInput').focus(); return; }
   if (!sy || !my) { toast(t('matchNeedDate')); if (!sy) $('#starYear').focus(); else $('#myYear').focus(); return; }
   const thisYear = new Date().getFullYear();
-  if (sy < 1900 || sy > thisYear || my < 1900 || my > thisYear) { toast(t('matchYear')); return; }
+  if (sy > thisYear || my > thisYear) { toast(t('matchYearFuture')); return; }
+  if (sy < 1900 || my < 1900) { toast(t('matchYear')); return; }
   if (!birthdayValid(sy, sm, sd) || !birthdayValid(my, mm, md)) { toast(t('matchBadDate')); return; }
   matchState = { star, sy, sm, sd, my, mm, md };
   renderMatch();
@@ -2602,6 +2603,19 @@ function tagChipHTML(tag, i, count, label){
 const VIDEO_URL_RE = /\.(mp4|webm|mov|m4v)(\?|$)/i;
 function isVideoURL(src){ return typeof src === 'string' && VIDEO_URL_RE.test(src); }
 
+/* Feed videos show a poster frame before play: the in-app WebView stays black
+   with preload="auto" alone, so known server videos get a still image.
+   The poster JPGs live in Supabase storage (komi-media/posters/), not in git. */
+const VIDEO_POSTERS = [
+  ['komi-video-h264', 'https://uueoscrzsypdgljelghf.supabase.co/storage/v1/object/public/komi-media/posters/poster-komi.jpg'],
+  ['momo-video-h264', 'https://uueoscrzsypdgljelghf.supabase.co/storage/v1/object/public/komi-media/posters/poster-momo.jpg']
+];
+function posterForVideo(src){
+  if (typeof src !== 'string') return '';
+  for (const pair of VIDEO_POSTERS) if (src.indexOf(pair[0]) !== -1) return pair[1];
+  return '';
+}
+
 /* A post's attachments: IndexedDB media refs, or legacy inline photo data-URLs. */
 function postMediaItems(p){
   const items = [];
@@ -2625,8 +2639,9 @@ function mediaHTML(p){
   items.forEach((it, i) => {
     const src = safeSrc(it.url);
     if (it.kind === 'video') {
+      const poster = posterForVideo(src);
       inner += src
-        ? '<video class="ph-video" src="' + escAttr(src) + '" controls playsinline webkit-playsinline preload="auto" data-video="' + i + '"></video>'
+        ? '<video class="ph-video" src="' + escAttr(src) + '"' + (poster ? ' poster="' + escAttr(poster) + '"' : '') + ' controls playsinline webkit-playsinline preload="auto" data-video="' + i + '"></video>'
         : '<div class="ph-skel ph-video-skel"><span>\u25b6</span></div>';
     } else {
       inner += src
