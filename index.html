@@ -14,7 +14,7 @@
      frame-ancestors is not here on purpose: browsers ignore it in a meta tag and
      log an error, so the frame guard in app.js keeps the page out of other frames. -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob: https://translate.googleapis.com https://clients5.google.com https://translate.astian.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://uueoscrzsypdgljelghf.supabase.co; media-src 'self' data: blob: https://uueoscrzsypdgljelghf.supabase.co; font-src 'self'; connect-src 'self' data: blob: https://translate.googleapis.com https://clients5.google.com https://translate.astian.org https://uueoscrzsypdgljelghf.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -277,6 +277,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="./i18n-world.js?v=30"></script>
-<script src="./app.js?v=34"></script>
+<script src="./app.js?v=35"></script>
 </body>
 </html>
