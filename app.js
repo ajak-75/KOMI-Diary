@@ -993,6 +993,39 @@ async function ensureMedia(){
 /* ---------- data ---------- */
 let state = null;
 
+/* First-visit welcome diaries: KOMI's own posts, so a brand-new visitor sees
+   a living feed instead of an empty page. They use the bundled place photos
+   (already in the service-worker shell) and the same shape as a post the
+   user writes herself, so likes, comments, translation and delete all work.
+   They are seeded once, only when the feed is empty — never mixed into a
+   feed that already has the user's own posts. */
+function starterDiaries(){
+  const now = Date.now();
+  const H = 3600e3;
+  const base = {
+    nick: "KOMI's Unnie", handle: '@ajakstudio.lab', avatar: null,
+    translations: {}, mine: true, verified: false,
+    liked: false, reposts: 0, reposted: false, comments: [],
+  };
+  return [
+    Object.assign({}, base, {
+      id: 'welcome-bukchon', ts: now - 5 * H, likes: 24,
+      body: '북촌 한옥마을 아침 산책. 골목 끝에서 만난 단청 색이 오늘 하루를 정해줬어요. 지붕 위로 번지는 아침 햇살, 조용한 골목, 따뜻한 차 한 잔. 서울의 아침은 이렇게 천천히 시작돼요.',
+      tags: ['seoul', 'bukchon', 'kplace'], media: [], photos: ['./img/bukchon.jpg'],
+    }),
+    Object.assign({}, base, {
+      id: 'welcome-myeongdong', ts: now - 26 * H, likes: 31,
+      body: '명동에서 만난 길거리 간식과 K-뷰티. 따끈한 어묵 한 컵 들고 네온사인 사이를 걷다, 작은 가게에서 인생 쿠션을 만났어요. 여행의 즐거움은 이렇게 우연한 발견에 있죠.',
+      tags: ['kfood', 'myeongdong', 'kbeauty'], media: [], photos: ['./img/myeongdong.jpg'],
+    }),
+    Object.assign({}, base, {
+      id: 'welcome-nami', ts: now - 50 * H, likes: 18,
+      body: '남이섬 가을 산책. 노랗게 물든 은행나무 길을 천천히 걸었어요. 바람에 떨어지는 낙엽, 호수 위 햇살. 계절이 바뀌는 순간을 기록하고 싶어서 사진을 남겼어요.',
+      tags: ['nami', 'kplace'], media: [], photos: ['./img/nami.jpg'],
+    }),
+  ];
+}
+
 function load(){
   let d = null;
   try { d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch(e) { d = null; }
@@ -1006,7 +1039,7 @@ function load(){
     save(d);
   }
   /* one-time cleanup: drop the old built-in sample diaries (ids 'seed*') that
-     earlier visits cached in localStorage, so the first page starts empty. */
+     earlier visits cached in localStorage. */
   if (Array.isArray(d.diaries)) {
     const kept = d.diaries.filter(p => !(p && typeof p.id === 'string' && p.id.indexOf('seed') === 0));
     if (kept.length !== d.diaries.length) {
@@ -1014,6 +1047,15 @@ function load(){
       if (d.filterTag && !kept.some(p => (p.tags || []).indexOf(d.filterTag) >= 0)) d.filterTag = null;
       save(d);
     }
+  }
+  /* First visit: seed the welcome diaries so the feed is not empty. Only
+     when the feed is empty and we have never seeded before — a user who
+     deletes everything is not given them back, and a user with their own
+     posts never gets them mixed in. */
+  if (Array.isArray(d.diaries) && d.diaries.length === 0 && !d.starterSeeded) {
+    d.diaries = starterDiaries();
+    d.starterSeeded = true;
+    save(d);
   }
   if (typeof d.filterTag !== 'string') d.filterTag = null;
   if (typeof d.searchQuery !== 'string') d.searchQuery = '';
