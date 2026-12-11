@@ -51,6 +51,8 @@ let serverLoaded = false;   /* the shared feed has loaded at least once */
 let serverFailed = false;   /* the shared feed could not be reached */
 let migrationDone = false;  /* this device's diaries were offered to the server once */
 let serverLikedIds = {};    /* diary_id -> true: rows this user has in diary_likes */
+let serverLikeCounts = {};  /* diary_id -> number of diary_likes rows: the true like count */
+let likeCountsLoaded = false; /* the diary_likes count read succeeded */
 const profileCache = {};    /* user_id -> { nick, handle, avatar_url } */
 
 /* The Supabase client, or null when the CDN script did not load — every
@@ -148,6 +150,9 @@ const T = {
     postSharedFail:'Saved on this device \u2014 sharing failed, will try again later',
     sharedOffline:'Couldn\u2019t load the shared feed \u2014 showing diaries saved on this device',
     commentLogin:'Sign in to leave a reply',
+    loadingFeed:'Loading the shared feed…',
+    commentFail:'Couldn’t share that reply — please try again',
+    editFail:'Couldn’t save that edit — please try again',
     sharedFeed:'Shared feed',
     deleteComment:'Delete',
     dateLocale:'en-US', needText:'Write something first \u2728',
@@ -262,6 +267,9 @@ const T = {
     postSharedFail:'이 기기에 저장했어요 \u2014 공유에 실패했어요. 나중에 다시 시도할게요',
     sharedOffline:'공유 피드를 불러오지 못했어요 \u2014 이 기기에 저장된 글을 보여드려요',
     commentLogin:'댓글을 남기려면 로그인해 주세요',
+    loadingFeed:'공유 피드를 불러오는 중…',
+    commentFail:'댓글을 공유하지 못했어요 — 다시 시도해 주세요',
+    editFail:'수정을 저장하지 못했어요 — 다시 시도해 주세요',
     sharedFeed:'공유 피드',
     deleteComment:'삭제',
     dateLocale:'ko-KR', needText:'내용을 먼저 써주세요 \u2728',
@@ -1141,8 +1149,8 @@ function isStarterPost(p){
 const newServerId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : uid();
 
 /* A server row, in the shape the feed already renders. Server posts are
-   read-only here in v1, except likes (see toggleServerLike) and taking one's
-   own diary down (canDelete). */
+   read-only here in v1, except likes (see toggleServerLike), editing one's
+   own diary (see submitServerEdit), and taking one's own diary down. */
 function serverRowToPost(row){
   const ts = row.created_at ? new Date(row.created_at).getTime() : Date.now();
   const owned = !!(authUser && row.user_id && row.user_id === authUser.id);
@@ -1154,9 +1162,14 @@ function serverRowToPost(row){
     media: [], photos: Array.isArray(row.media_urls) ? row.media_urls.filter(u => typeof u === 'string') : [],
     translations: {}, mine: owned, owned: owned, canDelete: owned,
     verified: false, ts: ts, likes: 0, liked: false,
-    serverLikes: Number(row.likes_count) || 0, serverLiked: !!serverLikedIds[row.id],
+    /* the count readers see comes from the diary_likes rows (see
+       loadLikeCounts) — likes_count cannot move on someone else's diary,
+       because the server only lets the owner update a diary. */
+    serverLikes: likeCountsLoaded ? (serverLikeCounts[row.id] || 0) : (Number(row.likes_count) || 0),
+    serverLiked: !!serverLikedIds[row.id],
     reposts: 0, reposted: false, comments: [], commentsLoaded: false,
     server: true, user_id: row.user_id || null,
+    editedAt: row.edited ? (row.updated_at ? new Date(row.updated_at).getTime() : ts) : 0,
   };
   deriveLike(p);
   return p;
@@ -1189,10 +1202,28 @@ async function loadUserLikes(){
   } catch (e) { serverLikedIds = {}; }
 }
 
+/* How many likes each diary in the feed really has. The count is read from
+   the diary_likes rows themselves, because the diaries table's likes_count
+   cannot move on someone else's diary — the server only lets the owner
+   update a diary, so a like that landed would vanish from the count after
+   a reload. A failed count read falls back to likes_count. */
+async function loadLikeCounts(ids){
+  const client = sb();
+  serverLikeCounts = {}; likeCountsLoaded = false;
+  if (!client || !Array.isArray(ids) || !ids.length) return;
+  try {
+    const { data, error } = await client.from('diary_likes').select('diary_id').in('diary_id', ids).limit(5000);
+    if (error) throw error;
+    (data || []).forEach(r => { if (r.diary_id) serverLikeCounts[r.diary_id] = (serverLikeCounts[r.diary_id] || 0) + 1; });
+    likeCountsLoaded = true;
+  } catch (e) { serverLikeCounts = {}; likeCountsLoaded = false; }
+}
+
 /* The heart on a diary. A local diary keeps its old local-only like. A
-   shared diary, signed in: the tap lands on the server (a diary_likes row
-   plus one on the diary's likes_count), and only falls back to this device
-   when the server says no — the heart never breaks either way. */
+   shared diary, signed in: the tap lands on the server as a diary_likes
+   row, and the count readers see is read back from those rows — only
+   falling back to this device when the server says no, so the heart never
+   breaks either way. */
 function toggleLike(p){
   if (!p) return;
   if (!p.server) {
@@ -1220,11 +1251,8 @@ async function toggleServerLike(p){
       if (error) throw error;
       p.serverLiked = false;
       delete state.unlikedServer[p.id];
-      /* the count follows best-effort: the row is gone either way */
-      try {
-        const { error: e2 } = await client.from('diaries').update({ likes_count: Math.max(0, (p.serverLikes || 0) - 1) }).eq('id', p.id);
-        if (!e2) p.serverLikes = Math.max(0, (p.serverLikes || 0) - 1);
-      } catch (e2) {}
+      /* the count follows the diary_likes rows, so it moves with the row */
+      p.serverLikes = Math.max(0, (p.serverLikes || 0) - 1);
       deriveLike(p); save(state); render();
     } catch (e) {
       /* the like stays: the server still holds it, so the local unlike is dropped */
@@ -1244,23 +1272,20 @@ async function toggleServerLike(p){
   try {
     const { error } = await client.from('diary_likes').insert({ diary_id: p.id, user_id: authUser.id });
     if (error) throw error;
-    try {
-      const { error: e2 } = await client.from('diaries').update({ likes_count: (p.serverLikes || 0) + 1 }).eq('id', p.id);
-      if (e2) throw e2;
-      p.serverLiked = true; p.serverLikes = (p.serverLikes || 0) + 1;
-      delete state.likedServer[p.id];
-    } catch (e2) {
-      /* the row is on the server but the count did not move: take the row
-         back, so the like stays a clean local-only one instead of a half */
-      try { await client.from('diary_likes').delete().eq('diary_id', p.id).eq('user_id', authUser.id); } catch (e3) {}
-      throw e2;
-    }
+    /* the count is read from the diary_likes rows, so it moves with the row */
+    p.serverLiked = true; p.serverLikes = (p.serverLikes || 0) + 1;
+    delete state.likedServer[p.id];
     deriveLike(p); save(state); render();
   } catch (e) {
     /* fall back to the local-only like, already applied and saved above */
     toast(t('likeFail'));
   }
 }
+
+/* The shared feed has not answered yet — first load, or just after sign-in.
+   While it is still travelling, the home feed waits instead of flashing the
+   "first page is yours" notice at a visitor who is about to see diaries. */
+function feedLoading(){ return !serverLoaded && !serverFailed; }
 
 /* Home, search and My Diary all read through here: the shared feed, plus
    this device's own diaries that are not on the server yet. While the
@@ -1405,6 +1430,7 @@ async function loadServerFeed(){
     if (authUser) await loadUserLikes();
     const { data, error } = await client.from('diaries').select('*').order('created_at', { ascending: false }).limit(60);
     if (error) throw error;
+    await loadLikeCounts((data || []).map(r => r.id));
     serverPosts = (data || []).map(serverRowToPost);
     serverLoaded = true; serverFailed = false;
     const before = state.diaries.length;
@@ -1499,8 +1525,9 @@ async function fetchProfiles(ids){
   return out;
 }
 
-/* Replies on a shared diary, oldest first. The comments table carries no
-   names — each reply's author is read from profiles by user_id. */
+/* Replies on a shared diary, oldest first. The nickname and handle ride on
+   the comment row itself; the profiles lookup is only the fallback (and
+   the avatar) for rows whose own fields are empty. */
 async function loadServerComments(p){
   const client = sb();
   if (!client || !p || !p.server) return;
@@ -1514,8 +1541,8 @@ async function loadServerComments(p){
       const a = authors[r.user_id] || {};
       return {
         id: r.id, server: true, user_id: r.user_id,
-        nick: a.nick || 'Kemi', handle: a.handle || '', avatar: a.avatar_url || null,
-        text: r.text || r.body || '', ts: r.created_at ? new Date(r.created_at).getTime() : Date.now(),
+        nick: r.nick || a.nick || 'Kemi', handle: r.handle || a.handle || '', avatar: a.avatar_url || null,
+        text: r.text || '', ts: r.created_at ? new Date(r.created_at).getTime() : Date.now(),
         mine: !!(authUser && r.user_id === authUser.id),
       };
     });
@@ -1526,7 +1553,14 @@ async function loadServerComments(p){
 async function postServerComment(p, text){
   const client = sb();
   if (!client || !authUser) return null;
-  const row = { id: newServerId(), diary_id: p.id, user_id: authUser.id, text: text, body: text, is_private: false };
+  /* column names follow the real diary_comments table: the nickname and
+     handle ride on the row, and the body is `text` — there is no `body`
+     or `is_private` column, and sending either makes the server refuse
+     the whole insert. */
+  const row = { id: newServerId(), diary_id: p.id, user_id: authUser.id,
+    nick: (state.me && state.me.nick) || "KOMI's Unnie",
+    handle: (state.me && state.me.handle) || '@ajakstudio.lab',
+    text: text };
   try {
     const { error } = await client.from('diary_comments').insert(row);
     if (error) return null;
@@ -2110,10 +2144,44 @@ async function submitPost(){
 
 /* Save the diary being edited: text, tags, nickname and media change; the post's
    identity, likes, reposts, replies and writing time stay. */
+/* Saving an edit on your own shared diary: the server row changes (text,
+   tags, nickname) and the diary counts as edited. The server only lets
+   the owner update a diary, so anyone else's edit button never appears —
+   and a failed save leaves the diary exactly as it was. Photos stay as
+   they are in v36; changing them on a shared diary comes later. */
+async function submitServerEdit(p, nick, body, tags){
+  const client = sb();
+  const btn = $('#composeSubmit');
+  if (btn) btn.disabled = true;
+  try {
+    if (!client || !authUser) throw new Error('not signed in');
+    const { error } = await client.from('diaries').update({ text: body, tags: tags, nick: nick, edited: true }).eq('id', p.id);
+    if (error) throw error;
+    p.nick = nick; p.body = body; p.tags = tags;
+    p.editedAt = Date.now();
+    /* the old text must not answer "Translate" any more */
+    p.translations = {};
+    delete trState[p.id];
+    Array.from(trCache.keys()).forEach(k => { if (k.indexOf(p.id + '|') === 0) trCache.delete(k); });
+    state.me.nick = nick;
+    save(state);
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    toast(t('editFail'));
+    return;
+  }
+  if (btn) btn.disabled = false;
+  draftMedia = [];
+  editPostId = null;
+  closeSheet($('#composeSheet'));
+  toast(t('savedPost'));
+  if (state.filterTag && !p.tags.includes(state.filterTag)) state.filterTag = null;
+  render();
+}
+
 async function submitEdit(){
   const p = findPost(editPostId);
   if (!p) { editPostId = null; closeSheet($('#composeSheet')); return; }
-  if (p.server) { editPostId = null; closeSheet($('#composeSheet')); return; }   /* shared diaries are not edited in v1 */
   const nick = ($('#nickInput').value || '').trim() || p.nick || "KOMI's Unnie";
   const body = ($('#bodyInput').value || '').trim();
   if (!body) { toast(t('needText')); return; }
@@ -2121,6 +2189,9 @@ async function submitEdit(){
   if (bad) { showComposeWarn(bad.kind); return; }
   hideComposeWarn();
   const tags = parseTags($('#tagInput').value);
+  /* a shared diary is edited on the server — text, tags and nickname only;
+     its photos stay as they are in v36. */
+  if (p.server) { await submitServerEdit(p, nick, body, tags); return; }
   const btn = $('#composeSubmit');
   if (btn) btn.disabled = true;
   const kept = new Set(draftMedia.filter(m => m.id).map(m => m.id));
@@ -3174,7 +3245,7 @@ function postHTML(p){
     +   '<button type="button" class="act' + (p.reposted ? ' is-reposted' : '') + '" data-act="repost" aria-pressed="' + (p.reposted ? 'true' : 'false') + '">' + ICO.repeat() + '<span class="cnt">' + (p.reposts || '') + '</span></button>'
     +   '<button type="button" class="act" data-act="share">' + ICO.send + '</button>'
     +   ((p.mine || p.canDelete) ? '<span class="post-tools">'
-    +   ((p.mine && !p.server) ? '<button type="button" class="act" data-act="edit" aria-label="' + escAttr(t('edit')) + '" title="' + escAttr(t('edit')) + '"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.2L19.1 9.1a2.35 2.35 0 0 0-3.3-3.3L4.9 16.7Z"/><path d="M14.4 7.2l2.4 2.4"/></svg></button>' : '')
+    +   ((p.mine) ? '<button type="button" class="act" data-act="edit" aria-label="' + escAttr(t('edit')) + '" title="' + escAttr(t('edit')) + '"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.2L19.1 9.1a2.35 2.35 0 0 0-3.3-3.3L4.9 16.7Z"/><path d="M14.4 7.2l2.4 2.4"/></svg></button>' : '')
     +   '<button type="button" class="act" data-act="delete" aria-label="Delete"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9 7V4.5h6V7"/></svg></button>'
     +   '</span>' : '')
     + '</div>'
@@ -3245,7 +3316,7 @@ function renderMain(){
       + matchInviteHTML()
       + todayBannerHTML()
       + (serverFailed ? '<div class="filter-note">' + esc(t('sharedOffline')) + '</div>' : '')
-      + (posts.length ? posts.map(postHTML).join('') : emptyHomeHTML());
+      + (posts.length ? posts.map(postHTML).join('') : (feedLoading() ? emptyHTML(t('loadingFeed')) : emptyHomeHTML()));
     return;
   }
   if (v === 'search') {
@@ -3495,7 +3566,7 @@ function onMainSubmit(e){
     if (!authUser) { toast(t('commentLogin')); return; }
     inp.value = '';
     postServerComment(p, text).then(row => {
-      if (!row) { toast(t('postSharedFail')); return; }
+      if (!row) { inp.value = text; toast(t('commentFail')); return; }
       p.comments.push({ id: row.id, server: true, user_id: authUser.id, nick: state.me.nick, handle: state.me.handle, avatar: profileAvatarSrc(), text, ts: Date.now(), mine: true });
       save(state); render();
       const el = document.getElementById('p-' + pid);
