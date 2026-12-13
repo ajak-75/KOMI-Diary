@@ -67,6 +67,7 @@ function sb(){
 }
 
 const DC = ['#4B7F9F', '#E05A47', '#EB7A2D', '#6E946B', '#D9B44A']; // dancheong
+const DEFAULT_NICK = "KOMI's Unnie";   /* the app's own pen name — never the Google name */
 
 /* Free round dancheong stickers for the diaries — one per post. The artwork is
    cut out of the sticker sheet the user sent, with its white paper removed. */
@@ -1545,20 +1546,61 @@ async function signOut(){
 
 /* Her server profile, so replies show a name and a face. Best-effort: when
    the server says no, sign-in and posting still work, and replies fall back
-   to 'Kemi'. */
+   to 'Kemi'.
+
+   The nickname on the server is hers to choose. The name Google hands back
+   at every sign-in (`full_name`, her real name) says which account this is,
+   not which pen name she writes under, so it is never copied into the
+   profiles row: a row that already carries a nick keeps it — a page load, a
+   restored session, a sign-in on another phone included — and only a row
+   with no nick of its own, or no row at all, is filled: first from a
+   nickname this device already holds, then, with nothing else to go on, the
+   app's own default. `saveProfile()` hands her new nickname in as
+   `over.nick`, which always wins, so editing the profile still sticks. */
 async function upsertProfile(over){
   const client = sb();
-  if (!client || !authUser) return;
+  if (!client || !authUser) return null;
+  const id = authUser.id;
   const md = authUser.user_metadata || {};
   const o = over || {};
-  const nick = String(o.nick || md.full_name || md.name || state.me.nick || "KOMI's Unnie").trim();
-  const handle = o.handle || ((md.preferred_username || md.user_name) ? '@' + (md.preferred_username || md.user_name) : null)
+  const realName = String(md.full_name || md.name || '').trim();
+  const isRealName = (v) => !!realName && v === realName;
+  /* the row already on the server for this account, read once and kept */
+  let row = profileCache[id] || null;
+  if (!row) {
+    try {
+      const { data } = await client.from('profiles').select('id,nick,handle,avatar_url').eq('id', id).maybeSingle();
+      row = data || null;
+    } catch (e) { row = null; }
+  }
+  if (row) profileCache[id] = row;
+  const saved = row && typeof row.nick === 'string' ? row.nick.trim() : '';
+  const savedChosen = (saved && saved !== DEFAULT_NICK && !isRealName(saved)) ? saved : '';
+  const local = (state.me && typeof state.me.nick === 'string') ? state.me.nick.trim() : '';
+  const localChosen = (local && local !== DEFAULT_NICK && !isRealName(local)) ? local : '';
+  let nick = String(o.nick || '').trim();
+  if (!nick) nick = savedChosen || localChosen || saved || DEFAULT_NICK;
+  /* an empty handle or the local placeholder '@me' is not a name to publish */
+  const askedHandle = (o.handle && o.handle !== '@me') ? o.handle : '';
+  const handle = askedHandle || (row && row.handle)
+    || ((md.preferred_username || md.user_name) ? '@' + (md.preferred_username || md.user_name) : null)
     || (state.me.handle && state.me.handle !== '@me' ? state.me.handle : '@ajakstudio.lab');
-  let avatar = o.avatar_url || md.avatar_url || md.picture || null;
+  /* an existing row keeps its own photo; only a new profile is seeded from
+     the Google account, never overwriting what she already has */
+  let avatar = (o.avatar_url !== undefined) ? (o.avatar_url || null)
+    : (row ? (row.avatar_url || null) : (md.avatar_url || md.picture || null));
   if (avatar && !/^https?:\/\//i.test(avatar)) avatar = null;
+  const next = { id: id, nick: nick, handle: handle, avatar_url: avatar };
+  profileCache[id] = next;
+  /* her own nickname is the one this device shows too, so signing in on a
+     new phone brings her name back instead of leaving the default up */
+  if (state.me && state.me.nick !== nick) { state.me.nick = nick; save(state); }
+  /* a row that already says exactly this needs no write */
+  if (row && row.nick === nick && row.handle === handle && (row.avatar_url || null) === avatar) return next;
   try {
-    await client.from('profiles').upsert({ id: authUser.id, nick, handle, avatar_url: avatar }, { onConflict: 'id' });
+    await client.from('profiles').upsert(next, { onConflict: 'id' });
   } catch (e) {}
+  return next;
 }
 
 async function fetchProfiles(ids){
@@ -1627,6 +1669,9 @@ async function deleteServerPost(p){
 async function initSharedFeed(){
   await initAuth();
   await loadServerFeed();
+  /* the profile first, so the diaries that move up from this device and the
+     nickname the card shows agree with the row on the server */
+  if (authUser) await upsertProfile();
   if (authUser) await migrateLocalPosts();
 }
 

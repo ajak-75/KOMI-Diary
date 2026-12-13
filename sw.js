@@ -1,5 +1,5 @@
 /* KOMI's K-Culture Diary — service worker (offline-first shell) */
-const CACHE = 'komidiary-v43';
+const CACHE = 'komidiary-v44';
 const SHELL = [
   './',
   './index.html',
