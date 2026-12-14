@@ -709,15 +709,20 @@ svg { display: block; }
 .mr-rel span { display: block; margin-bottom: 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; color: var(--ink-3); }
 .mr-rel b { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.4; letter-spacing: -.01em; word-break: keep-all; }
 .mr-zodiacs {
-  display: flex; align-items: center; gap: 8px; margin-top: 12px;
-  padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.78);
+  display: flex; align-items: flex-start; justify-content: center; gap: 10px; margin-top: 12px;
+  padding: 12px 12px 11px; border-radius: 16px; background: rgba(255,255,255,.78);
   border: 1px solid #F6E3EC;
 }
-.mr-zod { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.mr-zod span { font-size: 10.5px; font-weight: 700; letter-spacing: .02em; color: var(--ink-3); }
-.mr-zod b { font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
-.mr-zod:last-child { text-align: right; }
-.mr-x { flex: none; color: var(--ink-3); font-size: 13px; font-weight: 700; }
+.mr-zod { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+/* the jagae plate of the sign, round like a real one */
+.mr-zod-face {
+  display: block; width: 72px; height: 72px; border-radius: 50%; overflow: hidden;
+  background: #14121b; box-shadow: 0 3px 12px rgba(31,29,38,.22), 0 0 0 1px rgba(17,17,17,.06);
+}
+.mr-zod-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mr-zod-l { margin-top: 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; color: var(--ink-3); }
+.mr-zod b { font-size: 13.5px; font-weight: 800; line-height: 1.35; letter-spacing: -.01em; word-break: keep-all; }
+.mr-x { flex: none; align-self: flex-start; margin-top: 28px; color: var(--ink-3); font-size: 13px; font-weight: 700; }
 .mr-color {
   display: flex; align-items: center; gap: 10px; margin-top: 8px;
   padding: 9px 12px; border-radius: 14px; background: rgba(255,255,255,.78);
@@ -743,6 +748,20 @@ svg { display: block; }
 }
 .mr-share.pill.primary:hover { background: #D64F3D; border-color: #D64F3D; }
 .mr-keyring { margin: 10px 0 0; text-align: center; font-size: 11.5px; color: var(--ink-2); line-height: 1.5; word-break: keep-all; }
+/* the way from the match result into Momo's shop */
+.mr-shop {
+  width: 100%; margin-top: 10px; display: flex; align-items: center; gap: 10px;
+  padding: 11px 13px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  border: 1px solid #F6E3EC; border-radius: 14px;
+  background: linear-gradient(135deg, #FFFDF7 0%, #FCFAFF 100%);
+}
+.mr-shop:hover { border-color: #EFCFDE; background: linear-gradient(135deg, #FFFBF0 0%, #FBF7FF 100%); }
+.mr-shop-ico { flex: none; font-size: 17px; line-height: 1; }
+.mr-shop-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mr-shop-copy b { font-size: 13px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+.mr-shop-copy span { font-size: 11.5px; line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
+.mr-shop-go { flex: none; color: var(--ink-3); font-size: 18px; font-weight: 700; line-height: 1; }
+[dir="rtl"] .mr-shop { text-align: right; }
 
 /* ---------- Kemi Promise (community guidelines) ---------- */
 .promise-row {

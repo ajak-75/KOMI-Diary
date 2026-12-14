@@ -1,5 +1,5 @@
 /* KOMI's K-Culture Diary — service worker (offline-first shell) */
-const CACHE = 'komidiary-v44';
+const CACHE = 'komidiary-v45';
 const SHELL = [
   './',
   './index.html',
@@ -23,6 +23,18 @@ const SHELL = [
   './img/dancheong-3.png',
   './img/dancheong-4.png',
   './img/dancheong-5.png',
+  './assets/zodiac/01-rat.webp',
+  './assets/zodiac/02-ox.webp',
+  './assets/zodiac/03-tiger.webp',
+  './assets/zodiac/04-rabbit.webp',
+  './assets/zodiac/05-dragon.webp',
+  './assets/zodiac/06-snake.webp',
+  './assets/zodiac/07-horse.webp',
+  './assets/zodiac/08-sheep.webp',
+  './assets/zodiac/09-monkey.webp',
+  './assets/zodiac/10-rooster.webp',
+  './assets/zodiac/11-dog.webp',
+  './assets/zodiac/12-pig.webp',
   './icons/icon-192.png',
   './icons/icon-512.png',
 ];

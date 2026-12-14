@@ -189,6 +189,8 @@ const T = {
     matchColorL:'Today\u2019s lucky Obangsaek',
     matchShare:'Brag on my diary', matchFilled:'Filled in \u2014 edit it your way, then post \ud83c\udf8a',
     matchKeyring:'Soon in MOMO Shop: an abalone keyring of your sign \u00d7 your bias\u2019s sign \ud83d\udd11',
+    matchShopCta:'See the jagae sign stickers in MOMO Shop',
+    matchShopSub:'Twelve plates · 1024 for diaries · 300dpi for print',
     matchFine:'Just for fun \u00b7 the real zodiac year follows Lunar New Year',
     matchBody:'\ud83d\udc98 K-Star Kemi Match \ud83d\udc98\nMy bias {star} {szemoji} {sz} \u00d7 me {mzemoji} {mz}\nKemi score {pct}% \u00b7 {rel}\nToday\u2019s lucky Obangsaek: {color}\n{line}',
     rel_h6:'Six Harmony \u00b7 a natural pair', rel_trine:'Three Harmony \u00b7 stronger together',
@@ -306,6 +308,8 @@ const T = {
     matchColorL:'오늘의 행운 오방색',
     matchShare:'다이어리에 자랑하기', matchFilled:'본문과 태그를 채웠어요 · 마음대로 고쳐서 올려 주세요 🎊',
     matchKeyring:'곧 모모 샵에서 내 띠 × 최애 띠 자개 키링도 만날 수 있어요 🔑',
+    matchShopCta:'모모 샵에서 자개 띠 스티커 보기',
+    matchShopSub:'12종 · 다꾸용 1024 · 인쇄용 300dpi',
     matchFine:'재미로 보는 궁합이에요 · 실제 띠는 음력 설 기준',
     matchBody:'💘 K-스타 케미 궁합 💘\n최애 {star} {szemoji} {sz} × 나 {mzemoji} {mz}\n케미 지수 {pct}% · {rel}\n오늘의 행운 오방색 {color}\n{line}',
     rel_h6:'육합(六合) · 찰떡궁합', rel_trine:'삼합(三合) · 함께면 힘이 나요',
@@ -425,6 +429,8 @@ const T = {
     matchColorL:'今日のラッキー五行色',
     matchShare:'ダイアリーに自慢する', matchFilled:'本文とタグを入れました · 自由に直して投稿してください 🎊',
     matchKeyring:'もうすぐMOMOショップに、自分の干支×推しの干支の貝殻キーホルダーが登場 🔑',
+    matchShopCta:'MOMOショップで螺鈿の干支ステッカーを見る',
+    matchShopSub:'12種 · 手帳用1024 · 印刷用300dpi',
     matchFine:'お楽しみの相性占いです · 実際の干支は旧正月基準',
     matchBody:'💘 Kスター相性占い 💘\n推し {star} {szemoji} {sz} × 私 {mzemoji} {mz}\nケミ指数 {pct}% · {rel}\n今日のラッキー五行色 {color}\n{line}',
     rel_h6:'六合 · 自然な相性', rel_trine:'三合 · 一緒だと力が出る',
@@ -544,6 +550,8 @@ const T = {
     matchColorL:'今日幸运五方色',
     matchShare:'去日记里炫耀', matchFilled:'正文和标签已填好 · 随便改一改再发布吧 🎊',
     matchKeyring:'很快在 MOMO 小店也能见到「我的生肖 × 本命生肖」螺钿钥匙扣 🔑',
+    matchShopCta:'去 MOMO 小店看螺钿生肖贴纸',
+    matchShopSub:'12 种 · 1024 手帐用 · 300dpi 印刷版',
     matchFine:'好玩而已 · 真正的生肖以农历新年为准',
     matchBody:'💘 K-明星缘分测试 💘\n本命 {star} {szemoji} {sz} × 我 {mzemoji} {mz}\nKemi 指数 {pct}% · {rel}\n今日幸运五方色 {color}\n{line}',
     rel_h6:'六合 · 天生一对', rel_trine:'三合 · 一起更有力',
@@ -663,6 +671,8 @@ const T = {
     matchColorL:'Obangsaek de la suerte hoy',
     matchShare:'Presumir en mi diario', matchFilled:'Ya llené el texto y las etiquetas · edítalo a tu gusto y publica 🎊',
     matchKeyring:'Pronto en la tienda MOMO: llavero de nácar con tu signo × el de tu bias 🔑',
+    matchShopCta:'Ver los stickers de nácar en la tienda MOMO',
+    matchShopSub:'Doce placas · 1024 diario · 300dpi impresión',
     matchFine:'Solo por diversión · el año zodiacal real sigue el Año Nuevo lunar',
     matchBody:'💘 Kemi Match con tu K-Star 💘\nMi bias {star} {szemoji} {sz} × yo {mzemoji} {mz}\nPuntuación Kemi {pct}% · {rel}\nObangsaek de la suerte hoy: {color}\n{line}',
     rel_h6:'Seis Armonías · pareja natural', rel_trine:'Tres Armonías · juntos más fuertes',
@@ -732,6 +742,14 @@ const ZODIAC = [
   { emoji:'🐶', en:'Dog',     ko:'개',     ja:'いぬ',     zh:'狗', es:'Perro' },
   { emoji:'🐷', en:'Pig',     ko:'돼지',   ja:'いのしし', zh:'猪', es:'Cerdo' },
 ];
+
+/* The twelve signs in the app's own mother-of-pearl (jagae) art, in the same
+   order as ZODIAC: 400px circles that read well as small badges. */
+const ZODIAC_ART = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake',
+                    'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig']
+  .map((slug, i) => './assets/zodiac/' + String(i + 1).padStart(2, '0') + '-' + slug + '.webp');
+
+function zodiacArt(i){ return ZODIAC_ART[i] || ''; }
 
 /* the five traditional colours (오방색), in the dancheong palette of the app */
 const OBANG = [
@@ -2446,9 +2464,9 @@ function matchResultHTML(s){
     +   '<div class="mr-rel"><span>' + esc(t('matchScoreL')) + '</span><b>' + esc(t('rel_' + r.rel)) + '</b></div>'
     + '</div>'
     + '<div class="mr-zodiacs">'
-    +   '<div class="mr-zod"><span>' + esc(t('matchMyZodiac')) + '</span><b>' + ZODIAC[r.me].emoji + ' ' + esc(zodiacLabel(r.me)) + '</b></div>'
+    +   zodiacBadgeHTML(r.me, 'matchMyZodiac')
     +   '<div class="mr-x" aria-hidden="true">×</div>'
-    +   '<div class="mr-zod"><span>' + esc(t('matchStarZodiac')) + '</span><b>' + ZODIAC[r.star].emoji + ' ' + esc(zodiacLabel(r.star)) + '</b></div>'
+    +   zodiacBadgeHTML(r.star, 'matchStarZodiac')
     + '</div>'
     + '<div class="mr-color">'
     +   '<span class="mr-swatch" style="background:' + r.color.hex + '"></span>'
@@ -2457,7 +2475,21 @@ function matchResultHTML(s){
     + '<p class="mr-line"><img class="mr-komi" src="./img/komi-avatar.jpg" alt="" width="26" height="26"><span>' + esc(line) + '</span></p>'
     + '<button class="pill primary mr-share" type="button" data-match-share="1">' + esc(t('matchShare')) + '</button>'
     + '<p class="mr-keyring">' + esc(t('matchKeyring')) + '</p>'
+    + '<button class="mr-shop" type="button" data-match-shop="1">'
+    +   '<span class="mr-shop-ico" aria-hidden="true">🛍️</span>'
+    +   '<span class="mr-shop-copy"><b>' + esc(t('matchShopCta')) + '</b><span>' + esc(t('matchShopSub')) + '</span></span>'
+    +   '<span class="mr-shop-go" aria-hidden="true">›</span>'
+    + '</button>'
   );
+}
+
+/* one of the two signs in the result: the jagae plate, then whose sign it is */
+function zodiacBadgeHTML(i, labelKey){
+  return '<div class="mr-zod">'
+    + '<span class="mr-zod-face"><img class="mr-zod-img" src="' + zodiacArt(i) + '" alt="" width="72" height="72" loading="lazy" decoding="async"></span>'
+    + '<span class="mr-zod-l">' + esc(t(labelKey)) + '</span>'
+    + '<b class="mr-zod-n">' + ZODIAC[i].emoji + ' ' + esc(zodiacLabel(i)) + '</b>'
+    + '</div>';
 }
 
 function renderMatch(){
@@ -2853,6 +2885,8 @@ const UI_MT_SRC = {
   matchInviteSub: 'Your zodiac sign \u00d7 your favorite star\u2019s zodiac sign, just for fun',
   matchStarZodiac: 'My favorite star\u2019s sign',
   matchKeyring: 'Soon in MOMO Shop: an abalone keyring of your sign \u00d7 your favorite star\u2019s sign \ud83d\udd11',
+  matchShopCta: 'See the shell-inlay sign stickers in MOMO Shop',
+  matchShopSub: 'Twelve plates · 1024 for diaries · 300dpi for print',
   matchBody: '\ud83d\udc98 K-Star Kemi Match \ud83d\udc98\nMy favorite star {star} {szemoji} {sz} \u00d7 me {mzemoji} {mz}\nKemi score {pct}% \u00b7 {rel}\nToday\u2019s lucky Obangsaek: {color}\n{line}',
   matchLead: 'Type your favorite star\u2019s name and birthday \u2014 KOMI reads your two zodiac signs and tells you the Kemi between you.',
   shopSub: 'The cheeky shop where Momo sells only to Kemi',
@@ -3894,7 +3928,12 @@ function bind(){
     $('#matchClose').addEventListener('click', () => closeSheet($('#matchSheet')));
     $('#matchGo').addEventListener('click', onMatchGo);
     $('#matchResult').addEventListener('click', (e) => {
-      if (e.target.closest('[data-match-share]')) bragOnDiary();
+      if (e.target.closest('[data-match-share]')) { bragOnDiary(); return; }
+      /* the signed plates live in Momo's shop: close the sheet and take her there */
+      if (e.target.closest('[data-match-shop]')) {
+        closeSheet($('#matchSheet'));
+        setTimeout(() => go('shop'), 300);
+      }
     });
     ['#starNameInput', '#starYear', '#myYear'].forEach(sel => {
       const el = $(sel);
