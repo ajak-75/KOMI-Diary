@@ -617,6 +617,65 @@ svg { display: block; }
 .shop-empty p { margin: 8px auto 18px; max-width: 30ch; color: var(--ink-3); font-size: 13px; line-height: 1.65; word-break: keep-all; }
 .shop-empty .shop-add { max-width: 260px; margin: 0 auto; }
 
+/* two collections: the whole first screen of the shop */
+.shop-cols { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 24px; }
+.shop-col {
+  display: block; width: 100%; padding: 0; text-align: left; color: inherit; font: inherit;
+  background: #fff; border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, .04); cursor: pointer;
+}
+.shop-col:active { transform: scale(.995); }
+.shop-col-art { display: block; background: #0B0B0C; }
+.shop-col-img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+.shop-col-body { display: block; padding: 13px 15px 15px; }
+.shop-col-title { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; word-break: keep-all; }
+.shop-col-sub { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; word-break: keep-all; }
+.shop-col-price { display: block; margin-top: 6px; font-size: 15px; font-weight: 800; color: #DB2777; }
+.shop-col-cta { display: inline-flex; align-items: center; gap: 5px; margin-top: 11px; font-size: 13.5px; font-weight: 800; color: #DB2777; }
+[dir="rtl"] .shop-col { text-align: right; }
+
+/* a collection's own screen: the set on top, the twelve signs one by one */
+.shop-crumb { padding: 10px 16px 2px; }
+.shop-back {
+  display: inline-flex; align-items: center; gap: 4px; padding: 7px 13px 7px 10px;
+  font-size: 13px; font-weight: 700; color: var(--ink-2);
+  background: #F5F5F5; border: 0; border-radius: 999px; cursor: pointer;
+}
+.shop-back:active { background: #ECECEC; }
+.shop-detail-head { padding: 12px 16px 16px; text-align: center; }
+.shop-detail-cover { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 20px; background: #0B0B0C; }
+.shop-detail-title { margin: 14px 0 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.35; word-break: keep-all; }
+.shop-detail-sub { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+.shop-set {
+  display: flex; align-items: center; gap: 12px; margin: 0 16px 16px; padding: 12px 13px;
+  border: 1px solid #EFCFDE; border-radius: 18px;
+  background: linear-gradient(135deg, #FFFBF0 0%, #FCF4F8 100%);
+}
+.shop-set-art { width: 58px; height: 58px; flex: none; border-radius: 14px; object-fit: cover; }
+.shop-set-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.shop-set-copy b { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
+.shop-set-copy span { font-size: 11.5px; line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
+.shop-set-price { margin-top: 2px; font-size: 14px; font-weight: 800; color: #DB2777; }
+.shop-set-buy { flex: none; padding: 9px 15px; font-size: 13px; text-decoration: none; }
+.shop-set-buy.is-off, .shop-buy.is-off { color: var(--ink-3); border-color: var(--line); background: #FAFAFA; }
+.shop-items { list-style: none; margin: 0; padding: 0 16px 30px; display: flex; flex-direction: column; gap: 14px; }
+.shop-item { background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.shop-item-art {
+  display: flex; align-items: center; justify-content: center; width: 100%;
+  padding: 14px 14px; background: #0B0B0C; border: 0; cursor: zoom-in;
+}
+.shop-item-img { display: block; border-radius: 12px; }
+.shop-item.is-wall .shop-item-img { height: 336px; width: auto; max-width: 100%; object-fit: contain; }
+.shop-item.is-circle .shop-item-img { width: min(260px, 72%); height: auto; aspect-ratio: 1 / 1; border-radius: 50%; }
+.shop-item-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.shop-item-copy { display: flex; align-items: baseline; gap: 7px; flex: 1; min-width: 0; }
+.shop-item-no { font-size: 11.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .04em; }
+.shop-item-name { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.shop-item-emoji { font-size: 14px; line-height: 1; }
+.shop-item-price { flex: none; font-size: 13.5px; font-weight: 800; color: #DB2777; }
+.shop-buy { flex: none; padding: 8px 15px; font-size: 13px; text-decoration: none; }
+[dir="rtl"] .shop-items, [dir="rtl"] .shop-set { direction: rtl; }
+
 /* shop sheet fields */
 .shop-photo-row { display: flex; align-items: center; gap: 10px; }
 .shop-photo-add {

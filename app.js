@@ -173,6 +173,15 @@ const T = {
     shopDeleted:'Product removed', shopConfirmDelete:'Take this product down?',
     shopNeedName:'Give the product a name first \u2728', shopLinkBad:'A link has to start with https://',
     shopPhotoBad:'Could not read that photo',
+    shopColTitleWp:'Jagae Zodiac Phone Wallpapers',
+    shopColTitleCi:'Jagae Zodiac Round Goods',
+    shopColSubWp:'19.5:9 full screen · 12 designs · 1170×2532',
+    shopColSubCi:'Watch face · journal · print · 12 designs · 1024',
+    shopColOpen:'See all 12',
+    shopFullSet:'Full set of 12',
+    shopFullSetSub:'All twelve at once',
+    shopBuy:'Buy',
+    shopBuySoon:'Coming soon',
 
     /* \ud83d\udc98 K-Star Kemi Match */
     matchInviteTitle:'\ud83d\udc98 K-Star Kemi Match',
@@ -292,6 +301,15 @@ const T = {
     shopDeleted:'상품을 내렸어요', shopConfirmDelete:'이 상품을 진열대에서 내릴까요?',
     shopNeedName:'상품명을 먼저 적어 주세요 ✨', shopLinkBad:'링크는 https:// 로 시작해야 해요',
     shopPhotoBad:'사진을 불러오지 못했어요',
+    shopColTitleWp:'나전칠기 십이지신 폰 배경화면',
+    shopColTitleCi:'나전칠기 십이지신 원형 굿즈',
+    shopColSubWp:'19.5:9 풀스크린 · 12종 · 1170×2532',
+    shopColSubCi:'워치 페이스 · 다꾸 · 인쇄 · 12종 · 1024',
+    shopColOpen:'12종 보기',
+    shopFullSet:'12종 풀세트',
+    shopFullSetSub:'12종을 한 번에 받아요',
+    shopBuy:'구매하기',
+    shopBuySoon:'준비 중',
 
     /* 💘 K-스타 케미 궁합 */
     matchInviteTitle:'💘 K-스타 케미 궁합',
@@ -413,6 +431,15 @@ const T = {
     shopDeleted:'商品を削除しました', shopConfirmDelete:'この商品を棚から外しますか？',
     shopNeedName:'先に商品名を入力してください ✨', shopLinkBad:'リンクは https:// で始めてください',
     shopPhotoBad:'写真を読み込めませんでした',
+    shopColTitleWp:'螺鈿細工・十二支のスマホ壁紙',
+    shopColTitleCi:'螺鈿細工・十二支の丸型グッズ',
+    shopColSubWp:'19.5:9 フルスクリーン・12種・1170×2532',
+    shopColSubCi:'ウォッチフェイス・手帳・印刷・12種・1024',
+    shopColOpen:'12種すべて見る',
+    shopFullSet:'12種フルセット',
+    shopFullSetSub:'12種をまとめて',
+    shopBuy:'購入する',
+    shopBuySoon:'準備中',
 
     /* 💘 Kスター相性占い */
     matchInviteTitle:'💘 Kスター相性占い',
@@ -534,6 +561,15 @@ const T = {
     shopDeleted:'商品已删除', shopConfirmDelete:'要把这件商品下架吗？',
     shopNeedName:'请先填写商品名称 ✨', shopLinkBad:'链接必须以 https:// 开头',
     shopPhotoBad:'无法读取这张照片',
+    shopColTitleWp:'螺钿十二生肖 手机壁纸',
+    shopColTitleCi:'螺钿十二生肖 圆形周边',
+    shopColSubWp:'19.5:9 全屏 · 12款 · 1170×2532',
+    shopColSubCi:'表盘 · 手账 · 打印 · 12款 · 1024',
+    shopColOpen:'查看全部 12 款',
+    shopFullSet:'12款全套',
+    shopFullSetSub:'一次收下 12 款',
+    shopBuy:'立即购买',
+    shopBuySoon:'即将上线',
 
     /* 💘 K-明星缘分测试 */
     matchInviteTitle:'💘 K-明星缘分测试',
@@ -655,6 +691,15 @@ const T = {
     shopDeleted:'Producto eliminado', shopConfirmDelete:'¿Quitar este producto del estante?',
     shopNeedName:'Primero ponle un nombre al producto ✨', shopLinkBad:'El enlace debe empezar por https://',
     shopPhotoBad:'No se pudo leer la foto',
+    shopColTitleWp:'Fondos de pantalla Jagae del zodiaco',
+    shopColTitleCi:'Artículos redondos Jagae del zodiaco',
+    shopColSubWp:'19.5:9 pantalla completa · 12 diseños · 1170×2532',
+    shopColSubCi:'Esfera de reloj · agenda · impresión · 12 diseños · 1024',
+    shopColOpen:'Ver los 12',
+    shopFullSet:'Juego completo de 12',
+    shopFullSetSub:'Los doce de una vez',
+    shopBuy:'Comprar',
+    shopBuySoon:'Muy pronto',
 
     /* 💘 Kemi Match con tu K-Star */
     matchInviteTitle:'💘 Kemi Match con tu K-Star',
@@ -3052,6 +3097,7 @@ let serverProducts = [];   /* shop_products rows from Supabase, the same shelf f
 let shopServerLoaded = false;
 let shopServerFailed = false;
 let shopServerBusy = false;
+let shopDetailId = null;        /* collection id while its screen is open, else null */
 let shopEditId = null;          /* product id while editing, null for a new one */
 let shopDraftPhoto = null;      /* { blob, url } for a newly picked photo */
 let shopKeepPhotoId = null;     /* media id of the photo the product already has */
@@ -3239,6 +3285,102 @@ function shopProductHTML(p){
     + '</div></article>';
 }
 
+/* ---------- the two collections ----------
+   MOMO Shop's first screen holds just these two cards — the twelve phone
+   wallpapers (v12) and the twelve round plates (v15) — instead of a long row
+   of single products. Each card opens its own screen, where the twelve signs
+   are listed one by one under the 12-piece set.
+
+   The names, the sub-lines and the twelve thumbnails live in the app itself,
+   so the shop still reads as a shop when the shared shelf cannot be reached.
+   The shop_products row with the same id carries the price and the buy link
+   once they are set; an unset link leaves the button at "coming soon". */
+const SHOP_COLLECTIONS = [
+  { id: 'jagae-zodiac-wallpaper-v12', kind: 'wall',
+    cover: './assets/shop/jagae-zodiac-wallpapers-v12.jpg',
+    thumb: (slug) => './assets/shop/wallpaper-v12-' + slug + '.jpg',
+    titleKey: 'shopColTitleWp', subKey: 'shopColSubWp' },
+  { id: 'jagae-zodiac-circle-v15', kind: 'circle',
+    cover: './assets/shop/jagae-zodiac-circles-v15.jpg',
+    thumb: (slug) => './assets/shop/circle-v15-' + slug + '.jpg',
+    titleKey: 'shopColTitleCi', subKey: 'shopColSubCi' },
+];
+const SHOP_SLUGS = ['01-rat', '02-ox', '03-tiger', '04-rabbit', '05-dragon', '06-snake',
+  '07-horse', '08-sheep', '09-monkey', '10-rooster', '11-dog', '12-pig'];
+/* One sign's own buy link, when the user sets one (key: collection id + '|' + slug).
+   Until then that sign shows "coming soon" instead of a button that goes nowhere.
+   A per-sign row in shop_products (id: collection id + '-' + slug) also carries
+   its price and link, so the signs can be priced without touching the app. */
+const shopItemLinks = {};
+function shopCollectProduct(id){ return serverProducts.filter(p => p.id === id)[0] || null; }
+function shopItemProduct(colId, slug){ return serverProducts.filter(p => p.id === colId + '-' + slug)[0] || null; }
+/* a per-sign row belongs to its collection's screen, never to the first screen */
+function shopItemRowIds(){
+  const ids = {};
+  serverProducts.forEach(p => {
+    SHOP_COLLECTIONS.forEach(c => { if (p.id.indexOf(c.id + '-') === 0) ids[p.id] = true; });
+  });
+  return ids;
+}
+
+function shopCollectionHTML(c){
+  const p = shopCollectProduct(c.id);      /* the shared row: price, once it is set */
+  const price = p && p.price ? '<span class="shop-col-price">' + esc(p.price) + '</span>' : '';
+  return '<button type="button" class="shop-col is-' + c.kind + '" data-shop-col="' + escAttr(c.id) + '">'
+    + '<span class="shop-col-art"><img class="shop-col-img" src="' + escAttr(c.cover) + '" alt=""></span>'
+    + '<span class="shop-col-body">'
+    +   '<b class="shop-col-title">' + esc(t(c.titleKey)) + '</b>'
+    +   '<span class="shop-col-sub">' + esc(t(c.subKey)) + '</span>'
+    +   price
+    +   '<span class="shop-col-cta">' + esc(t('shopColOpen')) + '<span aria-hidden="true">\u203a</span></span>'
+    + '</span></button>';
+}
+
+function shopItemHTML(c, slug, i){
+  const z = ZODIAC[i] || {};
+  const src = c.thumb(slug);
+  const row = shopItemProduct(c.id, slug);
+  const href = safeHref(shopItemLinks[c.id + '|' + slug] || (row ? row.link : '') || '');
+  const price = row && row.price ? '<b class="shop-item-price">' + esc(row.price) + '</b>' : '';
+  const buy = href
+    ? '<a class="pill shop-buy" href="' + escAttr(href) + '" target="_blank" rel="noopener noreferrer">' + esc(t('shopBuy')) + '</a>'
+    : '<span class="pill shop-buy is-off">' + esc(t('shopBuySoon')) + '</span>';
+  return '<li class="shop-item is-' + c.kind + '">'
+    + '<button type="button" class="shop-item-art" data-shop-zoom="' + escAttr(src) + '" aria-label="' + escAttr(zodiacName(i)) + '">'
+    +   '<img class="shop-item-img" src="' + escAttr(src) + '" alt="' + escAttr(zodiacName(i)) + '" loading="lazy">'
+    + '</button>'
+    + '<div class="shop-item-row">'
+    +   '<span class="shop-item-copy"><span class="shop-item-no">' + String(i + 1).padStart(2, '0') + '</span>'
+    +     '<b class="shop-item-name">' + esc(zodiacName(i)) + '</b>'
+    +     '<span class="shop-item-emoji" aria-hidden="true">' + esc(z.emoji || '') + '</span></span>'
+    +   price
+    +   buy
+    + '</div></li>';
+}
+
+function shopDetailHTML(c){
+  const p = shopCollectProduct(c.id);
+  const href = p ? safeHref(p.link) : '';
+  const price = p && p.price ? '<b class="shop-set-price">' + esc(p.price) + '</b>' : '';
+  const setBuy = href
+    ? '<a class="pill primary shop-set-buy" href="' + escAttr(href) + '" target="_blank" rel="noopener noreferrer">' + esc(t('shopBuy')) + '</a>'
+    : '<span class="pill shop-set-buy is-off">' + esc(t('shopBuySoon')) + '</span>';
+  return '<div class="feed-head-pad"></div>'
+    + '<div class="shop-crumb"><button type="button" class="shop-back" data-shop-back="1">'
+    +   '<span aria-hidden="true">\u2039</span>' + esc(t('shop')) + '</button></div>'
+    + '<header class="shop-detail-head">'
+    +   '<img class="shop-detail-cover" src="' + escAttr(c.cover) + '" alt="">'
+    +   '<h2 class="shop-detail-title">' + esc(t(c.titleKey)) + '</h2>'
+    +   '<p class="shop-detail-sub">' + esc(t(c.subKey)) + '</p>'
+    + '</header>'
+    + '<section class="shop-set">'
+    +   '<img class="shop-set-art" src="' + escAttr(c.cover) + '" alt="">'
+    +   '<div class="shop-set-copy"><b>' + esc(t('shopFullSet')) + '</b><span>' + esc(t('shopFullSetSub')) + '</span>' + price + '</div>'
+    +   setBuy
+    + '</section>'
+    + '<ul class="shop-items">' + SHOP_SLUGS.map((slug, i) => shopItemHTML(c, slug, i)).join('') + '</ul>';
+}
+
 function shopEmptyHTML(){
   return '<div class="shop-empty">'
     + '<img class="shop-empty-ava" src="./img/momo-avatar.jpg" alt="" width="76" height="76">'
@@ -3248,15 +3390,25 @@ function shopEmptyHTML(){
 }
 
 function renderShop(){
-  /* the shared shelf first, then this device's own products, newest first */
-  const items = serverProducts.concat(shop.products).sort((a, b) => b.ts - a.ts);
-  $('#main').innerHTML =
+  const main = $('#main');
+  /* a collection's own screen */
+  const col = shopDetailId ? SHOP_COLLECTIONS.filter(c => c.id === shopDetailId)[0] : null;
+  if (col) { main.innerHTML = shopDetailHTML(col); return; }
+
+  /* the first screen: exactly the two collection cards, then anything else on
+     the shared shelf and whatever the user put there herself, newest first */
+  const own = serverProducts
+    .filter(p => !SHOP_COLLECTIONS.some(c => c.id === p.id) && !shopItemRowIds()[p.id])
+    .concat(shop.products)
+    .sort((a, b) => b.ts - a.ts);
+  main.innerHTML =
     '<div class="feed-head-pad"></div>'
     + shopHeroHTML()
-    + (items.length
-      ? '<div class="shop-shelf-head"><b>' + esc(t('shopShelf')) + '</b><span>' + items.length + '</span></div>'
-        + items.map(shopProductHTML).join('')
-      : shopEmptyHTML());
+    + '<div class="shop-cols">' + SHOP_COLLECTIONS.map(shopCollectionHTML).join('') + '</div>'
+    + (own.length
+      ? '<div class="shop-shelf-head"><b>' + esc(t('shopShelf')) + '</b><span>' + own.length + '</span></div>'
+        + own.map(shopProductHTML).join('')
+      : '');
 }
 
 /* ---------- shop sheet ---------- */
@@ -3624,8 +3776,14 @@ function topTags(){
 
 /* ---------- interactions ---------- */
 function go(view, force){
-  if (!force && currentView === view) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (!force && currentView === view) {
+    /* the shop tab while a collection is open goes back to the two cards */
+    if (view === 'shop' && shopDetailId) { shopDetailId = null; render(); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   currentView = view;
+  if (view === 'shop') shopDetailId = null;   /* a fresh entry starts at the two cards */
   render();
   window.scrollTo(0, 0);
   /* entering the shop with no shared shelf yet: fetch it (retries after a
@@ -3659,6 +3817,15 @@ function onMainClick(e){
   if (matchOpen) { openMatchSheet(); return; }
 
   /* MOMO Shop first: its controls live inside the same main element */
+  const shopColBtn = target.closest('[data-shop-col]');
+  if (shopColBtn) { shopDetailId = shopColBtn.dataset.shopCol; render(); window.scrollTo(0, 0); return; }
+
+  const shopBackBtn = target.closest('[data-shop-back]');
+  if (shopBackBtn) { shopDetailId = null; render(); window.scrollTo(0, 0); return; }
+
+  const shopZoomBtn = target.closest('[data-shop-zoom]');
+  if (shopZoomBtn) { const u = safeSrc(shopZoomBtn.dataset.shopZoom); if (u) openViewer(u); return; }
+
   const shopAddBtn = target.closest('[data-shop-add]');
   if (shopAddBtn) { openShopSheet(null); return; }
 
