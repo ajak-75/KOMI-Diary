@@ -1,5 +1,5 @@
 /* KOMI's K-Culture Diary — service worker (offline-first shell) */
-const CACHE = 'komidiary-v45';
+const CACHE = 'komidiary-v46';
 const SHELL = [
   './',
   './index.html',
@@ -35,6 +35,8 @@ const SHELL = [
   './assets/zodiac/10-rooster.webp',
   './assets/zodiac/11-dog.webp',
   './assets/zodiac/12-pig.webp',
+  './assets/shop/jagae-zodiac-wallpapers-v12.jpg',
+  './assets/shop/jagae-zodiac-circles-v15.jpg',
   './icons/icon-192.png',
   './icons/icon-512.png',
 ];
