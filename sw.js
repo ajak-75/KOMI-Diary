@@ -1,5 +1,5 @@
 /* KOMI's K-Culture Diary — service worker (offline-first shell) */
-const CACHE = 'komidiary-v46';
+const CACHE = 'komidiary-v47';
 const SHELL = [
   './',
   './index.html',
@@ -35,8 +35,20 @@ const SHELL = [
   './assets/zodiac/10-rooster.webp',
   './assets/zodiac/11-dog.webp',
   './assets/zodiac/12-pig.webp',
-  './assets/shop/jagae-zodiac-wallpapers-v12.jpg',
+  './assets/shop/jagae-zodiac-wallpapers-v11.jpg',
   './assets/shop/jagae-zodiac-circles-v15.jpg',
+  './assets/shop/jagae-01-rat.jpg',
+  './assets/shop/jagae-02-ox.jpg',
+  './assets/shop/jagae-03-tiger.jpg',
+  './assets/shop/jagae-04-rabbit.jpg',
+  './assets/shop/jagae-05-dragon.jpg',
+  './assets/shop/jagae-06-snake.jpg',
+  './assets/shop/jagae-07-horse.jpg',
+  './assets/shop/jagae-08-sheep.jpg',
+  './assets/shop/jagae-09-monkey.jpg',
+  './assets/shop/jagae-10-rooster.jpg',
+  './assets/shop/jagae-11-dog.jpg',
+  './assets/shop/jagae-12-pig.jpg',
   './icons/icon-192.png',
   './icons/icon-512.png',
 ];
