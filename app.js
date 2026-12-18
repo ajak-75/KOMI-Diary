@@ -286,7 +286,7 @@ const T = {
     deleteComment:'삭제',
     dateLocale:'ko-KR', needText:'내용을 먼저 써주세요 \u2728',
     shop:'모모 샵', shopSub:'츤데레 모모가 케미들에게만 파는 샵',
-    shopLine:'사지마! 괜히 돈 쓰지말고, 요즘 케미들 중에 일이 잘 안 풀린다 싶으면 사! 본인 띠를 지니고 있으면 일이 잘 풀린데',
+    shopLine:'사지 마! 괜히 돈 쓰지 말고, 요즘 케미들 중에 일이 잘 안 풀린다 싶으면 사! 본인 띠를 지니고 있으면 일이 잘 풀린대',
     shopAdd:'+ 상품 올리기', shopShelf:'모모의 진열대',
     shopNew:'새 상품', shopEdit:'상품 수정',
     shopNameL:'상품명', shopNamePh:'예: 히알루론 세럼 50ml',
