@@ -3344,7 +3344,7 @@ function shopProductHTML(p){
    still be changed from Supabase without touching the app. */
 const SHOP_COLLECTIONS = [
   { id: 'jagae-zodiac-wallpaper-v12', kind: 'wall',
-    cover: './assets/shop/jagae-zodiac-wallpapers-v12.jpg',
+    cover: './assets/shop/jagae-zodiac-wallpapers-v12.jpg?v=jpg1',
     thumb: (slug) => './assets/shop/wallpaper-v12-' + slug + '.jpg',
     titleKey: 'shopColTitleWp', subKey: 'shopColSubWp',
     cardPrice: '$3.99 \u2013 $14.99', setPrice: '$9.99 \u2013 $14.99', itemPrice: '$3.99',
