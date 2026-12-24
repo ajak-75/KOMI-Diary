@@ -1,5 +1,5 @@
 /* KOMI's K-Culture Diary — service worker (offline-first shell) */
-const CACHE = 'komidiary-v53-launch1';
+const CACHE = 'komidiary-v54-cachefix1';
 const SHELL = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const SHELL = [
   './i18n-world.js',
   './manifest.webmanifest',
   './icon.svg',
-  './img/komi-diary-logo.png?v=hanji1',
+  './img/komi-diary-logo.png?v=hanji2',
   './icons/favicon-32.png?v=hanji1',
   './icons/apple-touch-icon.png?v=hanji1',
   './img/komi-avatar.jpg',
@@ -79,7 +79,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    const oldKeys = keys.filter((k) => k !== CACHE);
+    const oldKeys = keys.filter((k) => k.startsWith('komidiary-') && k !== CACHE);
     await Promise.all(oldKeys.map((k) => caches.delete(k)));
     await self.clients.claim();
     /* An update rather than a first install: reload open tabs once, so a visitor
@@ -125,7 +125,8 @@ self.addEventListener('fetch', (e) => {
 
   /* Images and other assets: cache first, refreshed in the background. */
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
+    /* exact match only: a changed ?v= cache-buster must fetch the new file */
+    caches.match(req).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
         if (res.ok) {
