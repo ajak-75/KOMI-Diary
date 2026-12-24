@@ -2561,7 +2561,7 @@ function matchResultHTML(s){
     +   '<span class="mr-swatch" style="background:' + r.color.hex + '"></span>'
     +   '<span class="mr-color-copy"><span>' + esc(t('matchColorL')) + '</span><b>' + r.color.emoji + ' ' + esc(t('col_' + r.color.key)) + '</b></span>'
     + '</div>'
-    + '<p class="mr-line"><img class="mr-komi" src="./img/komi-avatar.jpg" alt="" width="26" height="26"><span>' + esc(line) + '</span></p>'
+    + '<p class="mr-line"><img class="mr-komi" src="./img/komi-avatar.jpg?v=beige1" alt="" width="26" height="26"><span>' + esc(line) + '</span></p>'
     + '<button class="pill primary mr-share" type="button" data-match-share="1">' + esc(t('matchShare')) + '</button>'
     + '<p class="mr-keyring">' + esc(t('matchKeyring')) + '</p>'
     + '<button class="mr-shop" type="button" data-match-shop="1">'
@@ -2781,7 +2781,7 @@ const ICO = {
 /* The writer is the user herself: a diary she wrote, a comment she left, or the
    comment form's own profile. Posts saved before this change carry avatar: null,
    so her identity is also read from the @me handle. */
-const ME_AVATAR = './img/komi-avatar.jpg';
+const ME_AVATAR = './img/komi-avatar.jpg?v=beige1';
 
 function isMeWriter(p){
   if (!p) return false;

@@ -1,5 +1,5 @@
 /* KOMI's K-Culture Diary — service worker (offline-first shell) */
-const CACHE = 'komidiary-v58-inapp1';
+const CACHE = 'komidiary-v59-beige1';
 const SHELL = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ const SHELL = [
   './img/komi-diary-logo.png?v=hanji2',
   './icons/favicon-32.png?v=hanji1',
   './icons/apple-touch-icon.png?v=hanji1',
-  './img/komi-avatar.jpg',
+  './img/komi-avatar.jpg?v=beige1',
   './img/momo-avatar.jpg',
   './img/momo-shop-banner.jpg',
   './img/myeongdong.jpg',
