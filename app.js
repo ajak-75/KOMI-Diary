@@ -3481,14 +3481,14 @@ function shopProductHTML(p){
    still be changed from Supabase without touching the app. */
 const SHOP_COLLECTIONS = [
   { id: 'jagae-zodiac-wallpaper-v12', kind: 'wall',
-    cover: './assets/shop/jagae-zodiac-wallpapers-v12.jpg?v=jpg1',
-    thumb: (slug) => './assets/shop/wallpaper-v12-' + slug + '.jpg',
+    cover: './assets/shop/jagae-zodiac-wallpapers-v12.jpg?v=wm1',
+    thumb: (slug) => './assets/shop/wallpaper-v12-' + slug + '.jpg?v=wm1',
     titleKey: 'shopColTitleWp', subKey: 'shopColSubWp',
     cardPrice: '$3.99 \u2013 $14.99', setPrice: '$9.99 \u2013 $14.99', itemPrice: '$3.99',
     link: 'https://kulture75.gumroad.com/l/komi-jagae-wallpapers' },
   { id: 'jagae-zodiac-circle-v15', kind: 'circle',
-    cover: './assets/shop/jagae-zodiac-circles-v15.jpg',
-    thumb: (slug) => './assets/shop/circle-v15-' + slug + '.jpg',
+    cover: './assets/shop/jagae-zodiac-circles-v15.jpg?v=wm1',
+    thumb: (slug) => './assets/shop/circle-v15-' + slug + '.jpg?v=wm1',
     titleKey: 'shopColTitleCi', subKey: 'shopColSubCi',
     cardPrice: '$3.99 \u2013 $9.99', setPrice: '$9.99', itemPrice: '$3.99',
     link: 'https://kulture75.gumroad.com/l/komi-jagae-circles' },
@@ -4181,6 +4181,8 @@ function openViewer(src){
   const url = safeSrc(src);
   if (!url) return;
   $('#viewerImg').src = url;
+  /* a MOMO Shop preview stays view-only in the viewer too (v63) */
+  $('#viewer').classList.toggle('is-shop-preview', /\/assets\/shop\//.test(url));
   $('#viewer').hidden = false;
 }
 function closeViewer(){ $('#viewer').hidden = true; $('#viewerImg').src = ''; }
@@ -4274,6 +4276,21 @@ function bind(){
   const main = $('#main');
   main.addEventListener('click', onMainClick);
   main.addEventListener('submit', onMainSubmit);
+  /* MOMO Shop previews are view-only: no long-press save, no drag-out (v63)
+     (.shop-card-img keeps its own data-shop-view click, so only the menu is blocked) */
+  const SHOP_PREVIEW_SEL = '.shop-col-img, .shop-item-img, .shop-detail-cover, .shop-set-art, .shop-card-img';
+  const blockShopPreview = (e) => {
+    const el = e.target && e.target.closest ? e.target.closest(SHOP_PREVIEW_SEL) : null;
+    if (el) e.preventDefault();
+  };
+  main.addEventListener('contextmenu', blockShopPreview);
+  main.addEventListener('dragstart', blockShopPreview);
+  const viewerEl = $('#viewer');
+  if (viewerEl) {
+    viewerEl.addEventListener('contextmenu', (e) => {
+      if (viewerEl.classList.contains('is-shop-preview')) e.preventDefault();
+    });
+  }
   main.addEventListener('input', (e) => {
     /* typing again clears a reply warning */
     if (!e.target.classList || !e.target.classList.contains('comment-input')) return;
