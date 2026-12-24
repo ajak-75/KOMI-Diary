@@ -19,6 +19,35 @@
   }
 })();
 
+/* X (Twitter) in-app browser reserves a tall bottom overlay pill bar and lifts
+   the WebView layout viewport by ~150px, trapping fixed/sticky bottom navbars in
+   the middle of the screen. Move the 5-tab bar right under the sticky topbar
+   ONLY inside X's in-app browser — Chrome, Safari, PWA and desktop stay intact. */
+(function detectXInApp(){
+  try {
+    const ua = navigator.userAgent || '';
+    const ref = document.referrer || '';
+    let refHost = '';
+    try { refHost = ref && !ref.startsWith('android-app:') ? new URL(ref).hostname : ''; } catch (_) {}
+    const isSaved = sessionStorage.getItem('komi.xinapp') === '1';
+    const isXUA = /TwitterAndroid|Twitter for iPhone|Twitter for iPad|\bTwitter\/|\bXAndroid\b/i.test(ua);
+    const isXRef = /^android-app:\/\/com\.twitter\.android/i.test(ref)
+      || (/(;\s*wv\)|Version\/\d+\.\d+\s+Chrome)/i.test(ua) && /(^|\.)(t\.co|x\.com|twitter\.com)$/i.test(refHost));
+    if (!isSaved && !isXUA && !isXRef) return;
+    sessionStorage.setItem('komi.xinapp', '1');
+    const root = document.documentElement;
+    root.classList.add('is-x-inapp');
+    const syncTopbarH = () => {
+      const tb = document.getElementById('topbar');
+      if (tb) root.style.setProperty('--topbar-h', tb.getBoundingClientRect().height + 'px');
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncTopbarH, { once: true });
+    else syncTopbarH();
+    window.addEventListener('resize', syncTopbarH, { passive: true });
+    window.addEventListener('load', syncTopbarH, { once: true });
+  } catch (_) {}
+})();
+
 /* ---------- constants ---------- */
 const STORE_KEY = 'komidiary.v1';
 const LANG_KEY  = 'komidiary.lang';

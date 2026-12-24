@@ -909,6 +909,36 @@ svg { display: block; }
   * { transition: none !important; animation: none !important; }
 }
 
+/* ---------- X in-app browser: top tab row (avoids floating mid-screen bar) ---------- */
+html.is-x-inapp .topbar {
+  order: 1;
+  background: #FFFFFF;
+}
+html.is-x-inapp .tabbar {
+  order: 2;
+  position: sticky;
+  top: var(--topbar-h, 58px);
+  bottom: auto;
+  z-index: 39;
+  padding: 5px 4px 7px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  background: #FFFFFF;
+}
+html.is-x-inapp .create-fab {
+  margin-top: 0;
+  width: 32px;
+  height: 32px;
+}
+html.is-x-inapp .main {
+  order: 3;
+  padding: 0 0 180px;
+}
+html.is-x-inapp .toast {
+  bottom: auto;
+  top: calc(var(--topbar-h, 58px) + 64px);
+}
+
 /* ---------- right to left (Arabic, Hebrew, Persian, Urdu, …) ----------
    The page itself flips with dir="rtl"; these are the few places where the
    layout is anchored to a physical side. */
