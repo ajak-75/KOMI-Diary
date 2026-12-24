@@ -1,5 +1,5 @@
 /* KOMI's K-Culture Diary — service worker (offline-first shell) */
-const CACHE = 'komidiary-v64-wm2';
+const CACHE = 'komidiary-v65-live1';
 const SHELL = [
   './',
   './index.html',
@@ -97,6 +97,11 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+
+  /* Video clips (the live preview MP4) go straight to the browser: it asks for
+     byte ranges while playing, and a cached partial reply would break later plays.
+     Kept out of SHELL on purpose, so it never slows the first visit (v65). */
+  if (req.headers.has('range') || /\.(?:mp4|webm|m4v)$/i.test(url.pathname)) return;
 
   /* Documents and code: network first, so a new deploy reaches visitors immediately.
      The cache copy is kept for offline use. */

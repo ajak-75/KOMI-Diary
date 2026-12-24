@@ -668,6 +668,39 @@ svg { display: block; }
 .shop-set-price { margin-top: 2px; font-size: 14px; font-weight: 800; color: var(--ink); }
 .shop-set-buy { flex: none; padding: 9px 15px; font-size: 13px; text-decoration: none; }
 .shop-set-buy.is-off, .shop-buy.is-off { color: var(--ink-3); border-color: var(--line); background: #FAFAFA; }
+/* MOMO Shop — live motion preview card on the phone-wallpaper screen (v65).
+   A small centred vertical loop (168px wide, 19.5:9) on a charcoal + beige card,
+   view-only: no long-press save, no drag, no tap target of its own. */
+.shop-live {
+  margin: 0 16px 16px; padding: 20px 16px 18px;
+  border: 1px solid #2B2622; border-radius: 22px;
+  background: radial-gradient(120% 70% at 50% 0%, #2A2521 0%, #171411 52%, #0B0A09 100%);
+  text-align: center; color: #F5EFE4;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, .06);
+}
+.shop-live-stage { display: flex; justify-content: center; }
+.shop-live-video {
+  display: block; width: 168px; max-width: 56%; height: auto; aspect-ratio: 360 / 780;
+  object-fit: cover; border-radius: 22px; background: #0B0B0C;
+  border: 1px solid rgba(216, 199, 172, .42);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, .5), 0 0 0 5px rgba(216, 199, 172, .07);
+  pointer-events: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
+}
+.shop-live-title {
+  display: flex; align-items: center; justify-content: center; gap: 7px; margin: 16px 0 0;
+  font-size: 14px; font-weight: 800; letter-spacing: -.01em; color: #F7F1E4; word-break: keep-all;
+}
+.shop-live-dot {
+  position: relative; width: 7px; height: 7px; flex: none; border-radius: 50%;
+  background: #D8C7AC; box-shadow: 0 0 0 3px rgba(216, 199, 172, .18);
+}
+.shop-live-dot::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  border: 1px solid rgba(216, 199, 172, .55); animation: shopLivePulse 1.8s ease-out infinite;
+}
+@keyframes shopLivePulse { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1.25); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .shop-live-dot::after { animation: none; opacity: .5; } }
+.shop-live-note { margin: 7px auto 0; max-width: 32ch; font-size: 12px; line-height: 1.62; color: #BDB2A0; word-break: keep-all; }
 .shop-items { list-style: none; margin: 0; padding: 0 16px 30px; display: flex; flex-direction: column; gap: 14px; }
 .shop-item { background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
 .shop-item-art {

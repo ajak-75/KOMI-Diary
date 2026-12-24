@@ -221,11 +221,13 @@ const T = {
     shopPhotoBad:'Could not read that photo',
     shopColTitleWp:'Jagae Zodiac Phone Wallpapers',
     shopColTitleCi:'Jagae Zodiac Round Goods',
-    shopColSubWp:'19.5:9 full screen · 12 designs · 1170×2532',
+    shopColSubWp:'19.5:9 full screen · 12 still JPG + 12 live MP4 loops',
     shopColSubCi:'Watch face · journal · print · 12 designs · 1024',
     shopColOpen:'See all 12',
     shopFullSet:'Full set of 12',
     shopFullSetSub:'All twelve at once',
+    shopLiveTitle:'Live Motion Preview (lock screen)',
+    shopLiveNote:'Watermark-free hi-res JPG + 5s live MP4 loops are included in the $14.99 full set. (Static JPG for home screen.)',
     shopBuy:'Buy',
     shopBuySoon:'Coming soon',
     legalPrivacy:'Privacy Policy', legalTerms:'Terms of Service', shopPayNote:'Payment and refunds are handled under Gumroad’s (external payment provider) policies.',
@@ -350,11 +352,13 @@ const T = {
     shopPhotoBad:'사진을 불러오지 못했어요',
     shopColTitleWp:'나전칠기 십이지신 폰 배경화면',
     shopColTitleCi:'나전칠기 십이지신 원형 굿즈',
-    shopColSubWp:'19.5:9 풀스크린 · 12종 · 1170×2532',
+    shopColSubWp:'19.5:9 풀스크린 · 정지 12종 + 라이브 모션 MP4 12종',
     shopColSubCi:'워치 페이스 · 다꾸 · 인쇄 · 12종 · 1024',
     shopColOpen:'12종 보기',
     shopFullSet:'12종 풀세트',
     shopFullSetSub:'12종을 한 번에 받아요',
+    shopLiveTitle:'라이브 모션 미리보기 (잠금화면용)',
+    shopLiveNote:'워터마크 없는 고화질 정지 JPG + 5초 라이브 MP4는 $14.99 풀세트에 포함돼요. (홈 화면은 정지 JPG)',
     shopBuy:'구매하기',
     shopBuySoon:'준비 중',
     legalPrivacy:'개인정보처리방침', legalTerms:'이용약관', shopPayNote:'결제 및 환불은 Gumroad(외부 결제사) 정책이 적용됩니다.',
@@ -481,11 +485,13 @@ const T = {
     shopPhotoBad:'写真を読み込めませんでした',
     shopColTitleWp:'螺鈿細工・十二支のスマホ壁紙',
     shopColTitleCi:'螺鈿細工・十二支の丸型グッズ',
-    shopColSubWp:'19.5:9 フルスクリーン・12種・1170×2532',
+    shopColSubWp:'19.5:9 フルスクリーン・静止12種＋ライブ動画MP4 12種',
     shopColSubCi:'ウォッチフェイス・手帳・印刷・12種・1024',
     shopColOpen:'12種すべて見る',
     shopFullSet:'12種フルセット',
     shopFullSetSub:'12種をまとめて',
+    shopLiveTitle:'ライブ壁紙プレビュー（ロック画面用）',
+    shopLiveNote:'ウォーターマークなしの高画質静止JPG＋5秒ライブ動画MP4は$14.99フルセットに含まれています。（ホーム画面は静止JPG）',
     shopBuy:'購入する',
     shopBuySoon:'準備中',
     legalPrivacy:'プライバシーポリシー', legalTerms:'利用規約', shopPayNote:'お支払いと返金にはGumroad（外部決済事業者）のポリシーが適用されます。',
@@ -612,11 +618,13 @@ const T = {
     shopPhotoBad:'无法读取这张照片',
     shopColTitleWp:'螺钿十二生肖 手机壁纸',
     shopColTitleCi:'螺钿十二生肖 圆形周边',
-    shopColSubWp:'19.5:9 全屏 · 12款 · 1170×2532',
+    shopColSubWp:'19.5:9 全屏 · 静态12款 + 动态MP4 12款',
     shopColSubCi:'表盘 · 手账 · 打印 · 12款 · 1024',
     shopColOpen:'查看全部 12 款',
     shopFullSet:'12款全套',
     shopFullSetSub:'一次收下 12 款',
+    shopLiveTitle:'动态壁纸预览（锁屏专用）',
+    shopLiveNote:'无水印高清静态 JPG + 5 秒动态 MP4 已包含在 $14.99 全套中。（主屏幕请用静态 JPG）',
     shopBuy:'立即购买',
     shopBuySoon:'即将上线',
     legalPrivacy:'隐私政策', legalTerms:'使用条款', shopPayNote:'付款与退款适用 Gumroad（外部支付服务商）的政策。',
@@ -743,11 +751,13 @@ const T = {
     shopPhotoBad:'No se pudo leer la foto',
     shopColTitleWp:'Fondos de pantalla Jagae del zodiaco',
     shopColTitleCi:'Artículos redondos Jagae del zodiaco',
-    shopColSubWp:'19.5:9 pantalla completa · 12 diseños · 1170×2532',
+    shopColSubWp:'19.5:9 · 12 JPG + 12 videos en vivo MP4',
     shopColSubCi:'Esfera de reloj · agenda · impresión · 12 diseños · 1024',
     shopColOpen:'Ver los 12',
     shopFullSet:'Juego completo de 12',
     shopFullSetSub:'Los doce de una vez',
+    shopLiveTitle:'Vista previa en vivo (pantalla de bloqueo)',
+    shopLiveNote:'JPG de alta resolución sin marca de agua + videos en vivo MP4 de 5 s incluidos en el set completo de $14.99. (Para la pantalla de inicio, JPG estático.)',
     shopBuy:'Comprar',
     shopBuySoon:'Muy pronto',
     legalPrivacy:'Política de privacidad', legalTerms:'Términos del servicio', shopPayNote:'Los pagos y reembolsos se rigen por las políticas de Gumroad (proveedor de pago externo).',
@@ -3570,6 +3580,18 @@ function shopDetailHTML(c){
   const setBuy = href
     ? '<a class="pill primary shop-set-buy" href="' + escAttr(href) + '" target="_blank" rel="noopener noreferrer">' + esc(t('shopBuy')) + '</a>'
     : '<span class="pill shop-set-buy is-off">' + esc(t('shopBuySoon')) + '</span>';
+  /* the phone wallpapers carry their live motion loop as a small watermarked
+     preview right under the full-set row (v65): a muted inline loop, view-only
+     like the still previews. The round goods (circle) have no live version. */
+  const live = c.kind === 'wall'
+    ? '<section class="shop-live" aria-label="' + escAttr(t('shopLiveTitle')) + '">'
+      + '<div class="shop-live-stage">'
+      +   '<video class="shop-live-video" src="./assets/shop/wallpaper-live-preview-rabbit-wm.mp4?v=live1" poster="./assets/shop/wallpaper-v12-04-rabbit.jpg?v=wm2" autoplay loop muted playsinline preload="metadata" controlsList="nodownload noplaybackrate" disablePictureInPicture></video>'
+      + '</div>'
+      + '<b class="shop-live-title"><i class="shop-live-dot" aria-hidden="true"></i>' + esc(t('shopLiveTitle')) + '</b>'
+      + '<p class="shop-live-note">' + esc(t('shopLiveNote')) + '</p>'
+      + '</section>'
+    : '';
   return '<div class="feed-head-pad"></div>'
     + '<div class="shop-crumb"><button type="button" class="shop-back" data-shop-back="1">'
     +   '<span aria-hidden="true">\u2039</span>' + esc(t('shop')) + '</button></div>'
@@ -3583,6 +3605,7 @@ function shopDetailHTML(c){
     +   '<div class="shop-set-copy"><b>' + esc(t('shopFullSet')) + '</b><span>' + esc(t('shopFullSetSub')) + '</span>' + price + '</div>'
     +   setBuy
     + '</section>'
+    + live
     + '<ul class="shop-items">' + SHOP_SLUGS.map((slug, i) => shopItemHTML(c, slug, i)).join('') + '</ul>'
     /* payments and refunds are the external seller's (Gumroad) business, not the diary's */
     + '<p class="shop-pay-note">' + esc(t('shopPayNote')) + '</p>';
@@ -4278,7 +4301,7 @@ function bind(){
   main.addEventListener('submit', onMainSubmit);
   /* MOMO Shop previews are view-only: no long-press save, no drag-out (v63)
      (.shop-card-img keeps its own data-shop-view click, so only the menu is blocked) */
-  const SHOP_PREVIEW_SEL = '.shop-col-img, .shop-item-img, .shop-detail-cover, .shop-set-art, .shop-card-img';
+  const SHOP_PREVIEW_SEL = '.shop-col-img, .shop-item-img, .shop-detail-cover, .shop-set-art, .shop-card-img, .shop-live, .shop-live-video';
   const blockShopPreview = (e) => {
     const el = e.target && e.target.closest ? e.target.closest(SHOP_PREVIEW_SEL) : null;
     if (el) e.preventDefault();
