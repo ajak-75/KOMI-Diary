@@ -1,16 +1,18 @@
-/* KOMI's K-Culture Diary — pure white Threads-style light theme
-   Palette: #FFFFFF bg · #E5E7EB hairlines · #111 typographic black · pink accent */
+/* KOMI's K-Culture Diary — pure white + warm beige 3D K diary palette
+   Palette: #FFFFFF bg · #E5E7EB hairlines · #1F1D19 charcoal K · #D8C7AC diary beige · #B9382C button red */
 
 :root {
   --bg: #FFFFFF;
   --line: #E5E7EB;
-  --ink: #111111;
-  --ink-2: #6b7280;
-  --ink-3: #9ca3af;
-  --accent: #EC4899;
-  --accent-soft: #FDF2F8;
-  --like: #EF4444;
-  --chip: #F3F4F6;
+  --ink: #1F1D19;
+  --ink-2: #635F58;
+  --ink-3: #969188;
+  --accent: #1F1D19;
+  --accent-soft: #F5EFE4;
+  --beige: #D8C7AC;
+  --beige-line: #E2D6C2;
+  --like: #B9382C;
+  --chip: #F4F1EB;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
           "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif;
 }
@@ -36,7 +38,7 @@ img { display: block; max-width: 100%; }
 svg { display: block; }
 [hidden] { display: none !important; }
 
-::selection { background: #FBD3EC; }
+::selection { background: #EAE0CF; }
 
 /* ---------- layout ---------- */
 .app { min-height: 100dvh; }
@@ -538,7 +540,7 @@ svg { display: block; }
   margin: 14px 16px 4px; background: #fff;
   border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
 }
-.shop-hero-frame { aspect-ratio: 16 / 9; overflow: hidden; background: #FDF2F8; }
+.shop-hero-frame { aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-soft); }
 .shop-hero-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 .shop-hero-body { padding: 13px 15px 16px; }
 .shop-hero-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -571,10 +573,10 @@ svg { display: block; }
   margin: 0 16px 14px; background: #fff;
   border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
 }
-.shop-card-img { width: 100%; aspect-ratio: 1 / 1; max-height: 420px; object-fit: cover; background: #FDF2F8; cursor: zoom-in; }
+.shop-card-img { width: 100%; aspect-ratio: 1 / 1; max-height: 420px; object-fit: cover; background: var(--accent-soft); cursor: zoom-in; }
 .shop-card-noimg {
   aspect-ratio: 16 / 7; display: grid; place-items: center;
-  background: linear-gradient(135deg, #FDF2F8, #F3F4F6);
+  background: linear-gradient(135deg, #F5EFE4, #EDE5D7);
 }
 .shop-card-noimg img {
   width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
@@ -582,7 +584,7 @@ svg { display: block; }
 }
 .shop-card-body { padding: 12px 14px 13px; }
 .shop-card-name { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.35; word-break: keep-all; }
-.shop-card-price { margin-top: 4px; font-size: 15.5px; font-weight: 800; color: #DB2777; }
+.shop-card-price { margin-top: 4px; font-size: 15.5px; font-weight: 800; color: var(--ink); }
 .shop-say { display: flex; align-items: flex-start; gap: 9px; margin-top: 12px; }
 .shop-say-ava {
   width: 32px; height: 32px; flex: none; border-radius: 50%; object-fit: cover;
@@ -634,8 +636,8 @@ svg { display: block; }
 .shop-col-body { display: block; padding: 13px 15px 15px; }
 .shop-col-title { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; word-break: keep-all; }
 .shop-col-sub { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; word-break: keep-all; }
-.shop-col-price { display: block; margin-top: 6px; font-size: 15px; font-weight: 800; color: #DB2777; }
-.shop-col-cta { display: inline-flex; align-items: center; gap: 5px; margin-top: 11px; font-size: 13.5px; font-weight: 800; color: #DB2777; }
+.shop-col-price { display: block; margin-top: 6px; font-size: 15px; font-weight: 800; color: var(--ink); }
+.shop-col-cta { display: inline-flex; align-items: center; gap: 5px; margin-top: 11px; font-size: 13.5px; font-weight: 800; color: var(--ink); }
 [dir="rtl"] .shop-col { text-align: right; }
 
 /* a collection's own screen: the set on top, the twelve signs one by one */
@@ -652,14 +654,14 @@ svg { display: block; }
 .shop-detail-sub { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
 .shop-set {
   display: flex; align-items: center; gap: 12px; margin: 0 16px 16px; padding: 12px 13px;
-  border: 1px solid #EFCFDE; border-radius: 18px;
-  background: linear-gradient(135deg, #FFFBF0 0%, #FCF4F8 100%);
+  border: 1px solid var(--beige-line); border-radius: 18px;
+  background: linear-gradient(135deg, #FAF6EE 0%, #F1E8D8 100%);
 }
 .shop-set-art { width: 58px; height: 58px; flex: none; border-radius: 14px; object-fit: cover; }
 .shop-set-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .shop-set-copy b { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
 .shop-set-copy span { font-size: 11.5px; line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
-.shop-set-price { margin-top: 2px; font-size: 14px; font-weight: 800; color: #DB2777; }
+.shop-set-price { margin-top: 2px; font-size: 14px; font-weight: 800; color: var(--ink); }
 .shop-set-buy { flex: none; padding: 9px 15px; font-size: 13px; text-decoration: none; }
 .shop-set-buy.is-off, .shop-buy.is-off { color: var(--ink-3); border-color: var(--line); background: #FAFAFA; }
 .shop-items { list-style: none; margin: 0; padding: 0 16px 30px; display: flex; flex-direction: column; gap: 14px; }
@@ -676,7 +678,7 @@ svg { display: block; }
 .shop-item-no { font-size: 11.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .04em; }
 .shop-item-name { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
 .shop-item-emoji { font-size: 14px; line-height: 1; }
-.shop-item-price { flex: none; font-size: 13.5px; font-weight: 800; color: #DB2777; }
+.shop-item-price { flex: none; font-size: 13.5px; font-weight: 800; color: var(--ink); }
 .shop-buy { flex: none; padding: 8px 15px; font-size: 13px; text-decoration: none; }
 [dir="rtl"] .shop-items, [dir="rtl"] .shop-set { direction: rtl; }
 
@@ -818,7 +820,7 @@ svg { display: block; }
   border: 1px solid #F6E3EC; border-radius: 14px;
   background: linear-gradient(135deg, #FFFDF7 0%, #FCFAFF 100%);
 }
-.mr-shop:hover { border-color: #EFCFDE; background: linear-gradient(135deg, #FFFBF0 0%, #FBF7FF 100%); }
+.mr-shop:hover { border-color: var(--beige-line); background: linear-gradient(135deg, #FAF6EE 0%, #F1E8D8 100%); }
 .mr-shop-ico { flex: none; font-size: 17px; line-height: 1; }
 .mr-shop-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mr-shop-copy b { font-size: 13px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
