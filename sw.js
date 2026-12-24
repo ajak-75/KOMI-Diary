@@ -1,5 +1,5 @@
 /* KOMI's K-Culture Diary — service worker (offline-first shell) */
-const CACHE = 'komidiary-v65-live1';
+const CACHE = 'komidiary-v66-cov1';
 const SHELL = [
   './',
   './index.html',
@@ -38,7 +38,7 @@ const SHELL = [
   './assets/zodiac/11-dog.webp',
   './assets/zodiac/12-pig.webp',
   './assets/shop/jagae-zodiac-circles-v15.jpg?v=wm2',
-  './assets/shop/jagae-zodiac-wallpapers-v12.jpg?v=wm2',
+  './assets/shop/jagae-zodiac-wallpapers-v12.jpg?v=cov1',
   './assets/shop/wallpaper-v12-01-rat.jpg?v=wm2',
   './assets/shop/wallpaper-v12-02-ox.jpg?v=wm2',
   './assets/shop/wallpaper-v12-03-tiger.jpg?v=wm2',
