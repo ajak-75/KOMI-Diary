@@ -1639,10 +1639,118 @@ async function initAuth(){
   } catch (e) {}
 }
 
+/* Inside the X in-app browser, Google OAuth often fails with
+   disallowed_useragent. Show a clean in-app card with 1-tap Chrome launch
+   (Android intent://) and copy-link fallback instead of a dead-end error. */
+function showXBrowserAuthGuide(){
+  const existing = document.getElementById('xAuthModal');
+  if (existing) existing.remove();
+  const l = (typeof getLang === 'function' ? getLang() : 'en') || 'en';
+  const copy = l.startsWith('ko') ? {
+    title: '브라우저에서 로그인해 주세요',
+    body: 'X 앱 안에서는 Google 로그인이 제한돼요. Chrome 또는 Safari로 열면 경고 없이 바로 로그인됩니다.',
+    iosHint: '오른쪽 아래 ⋯ 또는 Safari 아이콘을 누르셔도 바로 열려요.',
+    open: 'Chrome에서 열기',
+    copyBtn: '링크 복사',
+    copied: '링크를 복사했어요! 브라우저에 붙여 넣어 주세요.',
+    close: '닫기'
+  } : l.startsWith('ja') ? {
+    title: 'ブラウザでログインしてください',
+    body: 'Xアプリ内ではGoogleログインが制限されています。ChromeまたはSafariで開くとそのままログインできます。',
+    iosHint: '右下の⋯またはSafariアイコンからも開けます。',
+    open: 'Chromeで開く',
+    copyBtn: 'リンクをコピー',
+    copied: 'リンクをコピーしました！ブラウザに貼り付けてください。',
+    close: '閉じる'
+  } : l.startsWith('zh') ? {
+    title: '请在浏览器中登录',
+    body: 'X 应用内限制了 Google 登录。请在 Chrome 或 Safari 中打开即可直接登录。',
+    iosHint: '也可以点击右下角的 ⋯ 或 Safari 图标打开。',
+    open: '在 Chrome 中打开',
+    copyBtn: '复制链接',
+    copied: '链接已复制！请粘贴到浏览器中打开。',
+    close: '关闭'
+  } : {
+    title: 'Open in browser to sign in',
+    body: 'Google blocks sign-in inside the X app. Open this page in Chrome or Safari to continue.',
+    iosHint: 'You can also tap ⋯ or the Safari icon to open it.',
+    open: 'Open in Chrome',
+    copyBtn: 'Copy link',
+    copied: 'Link copied! Paste it into your browser.',
+    close: 'Close'
+  };
+  const url = location.href.split('#')[0];
+  const isAndroid = /Android/i.test(navigator.userAgent || '');
+  const scrim = document.createElement('div');
+  scrim.id = 'xAuthModal';
+  scrim.className = 'xauth-scrim';
+  scrim.setAttribute('role', 'dialog');
+  scrim.setAttribute('aria-modal', 'true');
+  const box = document.createElement('div');
+  box.className = 'xauth-card';
+  const h = document.createElement('h3');
+  h.className = 'xauth-title';
+  h.textContent = copy.title;
+  const p = document.createElement('p');
+  p.className = 'xauth-body';
+  p.textContent = isAndroid ? copy.body : (copy.body + ' ' + copy.iosHint);
+  const actions = document.createElement('div');
+  actions.className = 'xauth-actions';
+  if (isAndroid) {
+    const a = document.createElement('a');
+    a.className = 'xauth-btn primary';
+    const stripped = url.replace(/^https?:\/\//i, '');
+    a.href = 'intent://' + stripped + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+    a.textContent = copy.open;
+    actions.appendChild(a);
+  }
+  const cpBtn = document.createElement('button');
+  cpBtn.type = 'button';
+  cpBtn.className = isAndroid ? 'xauth-btn' : 'xauth-btn primary';
+  cpBtn.textContent = copy.copyBtn;
+  cpBtn.addEventListener('click', () => {
+    const done = () => { toast(copy.copied); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          done();
+        } catch (_) { toast(url); }
+      });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        done();
+      } catch (_) { toast(url); }
+    }
+  });
+  const clBtn = document.createElement('button');
+  clBtn.type = 'button';
+  clBtn.className = 'xauth-close';
+  clBtn.textContent = copy.close;
+  clBtn.addEventListener('click', () => scrim.remove());
+  scrim.addEventListener('click', (ev) => { if (ev.target === scrim) scrim.remove(); });
+  actions.appendChild(cpBtn);
+  box.appendChild(h);
+  box.appendChild(p);
+  box.appendChild(actions);
+  box.appendChild(clBtn);
+  scrim.appendChild(box);
+  document.body.appendChild(scrim);
+}
+
 /* Google sign-in opens in the browser and comes back to this page. When the
    Google provider is not enabled on the server yet, this fails softly with
    a "try again shortly" note instead of a broken page. */
 async function signInWithGoogle(){
+  if (document.documentElement.classList.contains('is-x-inapp')) {
+    showXBrowserAuthGuide();
+    return;
+  }
   const client = sb();
   if (!client) { toast(t('authGoogleOff')); return; }
   try {
