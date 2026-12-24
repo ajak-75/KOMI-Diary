@@ -3481,14 +3481,14 @@ function shopProductHTML(p){
    still be changed from Supabase without touching the app. */
 const SHOP_COLLECTIONS = [
   { id: 'jagae-zodiac-wallpaper-v12', kind: 'wall',
-    cover: './assets/shop/jagae-zodiac-wallpapers-v12.jpg?v=wm1',
-    thumb: (slug) => './assets/shop/wallpaper-v12-' + slug + '.jpg?v=wm1',
+    cover: './assets/shop/jagae-zodiac-wallpapers-v12.jpg?v=wm2',
+    thumb: (slug) => './assets/shop/wallpaper-v12-' + slug + '.jpg?v=wm2',
     titleKey: 'shopColTitleWp', subKey: 'shopColSubWp',
     cardPrice: '$3.99 \u2013 $14.99', setPrice: '$9.99 \u2013 $14.99', itemPrice: '$3.99',
     link: 'https://kulture75.gumroad.com/l/komi-jagae-wallpapers' },
   { id: 'jagae-zodiac-circle-v15', kind: 'circle',
-    cover: './assets/shop/jagae-zodiac-circles-v15.jpg?v=wm1',
-    thumb: (slug) => './assets/shop/circle-v15-' + slug + '.jpg?v=wm1',
+    cover: './assets/shop/jagae-zodiac-circles-v15.jpg?v=wm2',
+    thumb: (slug) => './assets/shop/circle-v15-' + slug + '.jpg?v=wm2',
     titleKey: 'shopColTitleCi', subKey: 'shopColSubCi',
     cardPrice: '$3.99 \u2013 $9.99', setPrice: '$9.99', itemPrice: '$3.99',
     link: 'https://kulture75.gumroad.com/l/komi-jagae-circles' },
