@@ -1,16 +1,18 @@
 /* KOMI's K-Culture Diary — service worker (offline-first shell) */
-const CACHE = 'komidiary-v51';
+const CACHE = 'komidiary-v53-launch1';
 const SHELL = [
   './',
   './index.html',
+  './terms.html',
+  './privacy.html',
   './styles.css',
   './app.js',
   './i18n-world.js',
   './manifest.webmanifest',
   './icon.svg',
-  './img/komi-diary-logo.png',
-  './icons/favicon-32.png',
-  './icons/apple-touch-icon.png',
+  './img/komi-diary-logo.png?v=hanji1',
+  './icons/favicon-32.png?v=hanji1',
+  './icons/apple-touch-icon.png?v=hanji1',
   './img/komi-avatar.jpg',
   './img/momo-avatar.jpg',
   './img/momo-shop-banner.jpg',
@@ -61,8 +63,8 @@ const SHELL = [
   './assets/shop/circle-v15-10-rooster.jpg',
   './assets/shop/circle-v15-11-dog.jpg',
   './assets/shop/circle-v15-12-pig.jpg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
+  './icons/icon-192.png?v=hanji1',
+  './icons/icon-512.png?v=hanji1',
 ];
 
 self.addEventListener('install', (e) => {

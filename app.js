@@ -38,7 +38,7 @@ const DB_STORE   = 'media';
 /* ---------- shared feed (Supabase) ----------
    The diaries everyone sees live in Supabase (project komi-diary). The anon
    key below is a public client key — it is meant to sit in app code, and it
-   only ever reads, or writes as a signed-in user. Never put a service_role
+   only ever reads, or writes as a signed-in user. Never put a secret server
    key or a database password here. */
 const SB_URL = 'https://uueoscrzsypdgljelghf.supabase.co';
 const SB_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1ZW9zY3J6c3lwZGdsamVsZ2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzEwNjYsImV4cCI6MjExMjQwNzA2Nn0.1tAC2isKE66s7FLdycLBckBG8NKXcW1qM7gw408dCvw';
@@ -78,6 +78,23 @@ const validSticker = (n) => (STICKERS.indexOf(Number(n)) >= 0 ? Number(n) : 0);
 const STAMP_SVG = '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">'
   + [0,72,144,216,288].map((a,i)=>`<path d="M24 3.5c4.6 3.5 6.7 8.6 5.5 13.9-.6 2.6-2.9 4.6-5.5 4.6s-4.9-2-5.5-4.6C17.3 12.1 19.4 7 24 3.5Z" fill="${DC[i]}" transform="rotate(${a} 24 24)"/>`).join('')
   + '<circle cx="24" cy="24" r="4.6" fill="#D9B44A"/><circle cx="24" cy="24" r="2.1" fill="#fff"/></svg>';
+
+/* Option D — a dotted orbit with two pearls for the K-star Kemi match invite:
+   me (matte charcoal pearl, top-left) and my bias (hanji pearl ringed in
+   champagne gold, bottom-right) circling one orbit. Twenty round dots sit every
+   18° on the r=13.5 circle and the pearls are drawn on top, so the four dots
+   beneath them are covered just like in the reference (downloads/komi-chemi-opt-D.png).
+   The gold pearl's stroke is centred on r=3.8 with width 2.2, so its outer
+   radius is 4.9 — the same outer size as the charcoal pearl, as in the image. */
+const MATCH_ORBIT_DOTS = Array.from({ length: 20 }, (_, k) => {
+  const a = k * 18 * Math.PI / 180;
+  return '<circle cx="' + (22 + 13.5 * Math.cos(a)).toFixed(2) + '" cy="' + (22 + 13.5 * Math.sin(a)).toFixed(2) + '" r="1.05" fill="#96918A"/>';
+}).join('');
+const MATCH_ORBIT_SVG = '<svg viewBox="0 0 44 44" width="30" height="30" aria-hidden="true" fill="none">'
+  + MATCH_ORBIT_DOTS
+  + '<circle cx="12.45" cy="12.45" r="4.9" fill="#1E1E1E"/>'
+  + '<circle cx="31.55" cy="31.55" r="3.8" fill="#EBE2D3" stroke="#B6945C" stroke-width="2.2"/>'
+  + '</svg>';
 
 /* ---------- i18n ----------
    The app greets a visitor in the language her phone reports. Five languages
@@ -182,9 +199,10 @@ const T = {
     shopFullSetSub:'All twelve at once',
     shopBuy:'Buy',
     shopBuySoon:'Coming soon',
+    legalPrivacy:'Privacy Policy', legalTerms:'Terms of Service', shopPayNote:'Payment and refunds are handled under Gumroad’s (external payment provider) policies.',
 
     /* \ud83d\udc98 K-Star Kemi Match */
-    matchInviteTitle:'\ud83d\udc98 K-Star Kemi Match',
+    matchInviteTitle:'K-Star Kemi Match',
     matchInviteSub:'Your sign \u00d7 your bias\u2019s sign, just for fun',
     matchTitle:'K-Star Kemi Match',
     matchLead:'Type your favorite star\u2019s name and birthday \u2014 KOMI reads your two zodiac signs and tells you the Kemi between you.',
@@ -200,7 +218,7 @@ const T = {
     matchKeyring:'Soon in MOMO Shop: an abalone keyring of your sign \u00d7 your bias\u2019s sign \ud83d\udd11',
     matchShopCta:'See the jagae sign stickers in MOMO Shop',
     matchShopSub:'Twelve plates · 1024 for diaries · 300dpi for print',
-    matchFine:'Just for fun \u00b7 the real zodiac year follows Lunar New Year',
+    matchFine:'Just for fun \u00b7 the real zodiac year follows the Korean lunisolar calendar (Ipchun, start of spring)',
     matchBody:'\ud83d\udc98 K-Star Kemi Match \ud83d\udc98\nMy bias {star} {szemoji} {sz} \u00d7 me {mzemoji} {mz}\nKemi score {pct}% \u00b7 {rel}\nToday\u2019s lucky Obangsaek: {color}\n{line}',
     rel_h6:'Six Harmony \u00b7 a natural pair', rel_trine:'Three Harmony \u00b7 stronger together',
     rel_same:'Same sign \u00b7 like looking in a mirror', rel_fine:'Easy-going \u00b7 warming up slowly',
@@ -310,9 +328,10 @@ const T = {
     shopFullSetSub:'12종을 한 번에 받아요',
     shopBuy:'구매하기',
     shopBuySoon:'준비 중',
+    legalPrivacy:'개인정보처리방침', legalTerms:'이용약관', shopPayNote:'결제 및 환불은 Gumroad(외부 결제사) 정책이 적용됩니다.',
 
     /* 💘 K-스타 케미 궁합 */
-    matchInviteTitle:'💘 K-스타 케미 궁합',
+    matchInviteTitle:'K-스타 케미 궁합',
     matchInviteSub:'내 띠 × 최애 띠로 보는 재미 궁합',
     matchTitle:'K-스타 케미 궁합',
     matchLead:'최애 K-스타의 이름과 생일만 넣으면, 두 사람의 띠로 코미가 케미를 읽어 줘요.',
@@ -328,7 +347,7 @@ const T = {
     matchKeyring:'곧 모모 샵에서 내 띠 × 최애 띠 자개 키링도 만날 수 있어요 🔑',
     matchShopCta:'모모 샵에서 자개 띠 스티커 보기',
     matchShopSub:'12종 · 다꾸용 1024 · 인쇄용 300dpi',
-    matchFine:'재미로 보는 궁합이에요 · 실제 띠는 음력 설 기준',
+    matchFine:'재미로 보는 궁합이에요 · 실제 띠는 한국 만세력(입춘) 기준',
     matchBody:'💘 K-스타 케미 궁합 💘\n최애 {star} {szemoji} {sz} × 나 {mzemoji} {mz}\n케미 지수 {pct}% · {rel}\n오늘의 행운 오방색 {color}\n{line}',
     rel_h6:'육합(六合) · 찰떡궁합', rel_trine:'삼합(三合) · 함께면 힘이 나요',
     rel_same:'같은 띠 · 거울을 보는 사이', rel_fine:'무난한 사이 · 천천히 가까워져요',
@@ -440,9 +459,10 @@ const T = {
     shopFullSetSub:'12種をまとめて',
     shopBuy:'購入する',
     shopBuySoon:'準備中',
+    legalPrivacy:'プライバシーポリシー', legalTerms:'利用規約', shopPayNote:'お支払いと返金にはGumroad（外部決済事業者）のポリシーが適用されます。',
 
     /* 💘 Kスター相性占い */
-    matchInviteTitle:'💘 Kスター相性占い',
+    matchInviteTitle:'Kスター相性占い',
     matchInviteSub:'自分の干支×推しの干支で見るお楽しみ相性',
     matchTitle:'Kスター相性占い',
     matchLead:'推しの名前と誕生日を入れるだけで、二人の干支からKOMIがケミ度を読みます。',
@@ -458,7 +478,7 @@ const T = {
     matchKeyring:'もうすぐMOMOショップに、自分の干支×推しの干支の貝殻キーホルダーが登場 🔑',
     matchShopCta:'MOMOショップで螺鈿の干支ステッカーを見る',
     matchShopSub:'12種 · 手帳用1024 · 印刷用300dpi',
-    matchFine:'お楽しみの相性占いです · 実際の干支は旧正月基準',
+    matchFine:'お楽しみの相性占いです · 実際の干支は韓国式万年暦（立春）基準',
     matchBody:'💘 Kスター相性占い 💘\n推し {star} {szemoji} {sz} × 私 {mzemoji} {mz}\nケミ指数 {pct}% · {rel}\n今日のラッキー五行色 {color}\n{line}',
     rel_h6:'六合 · 自然な相性', rel_trine:'三合 · 一緒だと力が出る',
     rel_same:'同じ干支 · 鏡を見ているような仲', rel_fine:'ふつうの相性 · ゆっくり近づく',
@@ -570,9 +590,10 @@ const T = {
     shopFullSetSub:'一次收下 12 款',
     shopBuy:'立即购买',
     shopBuySoon:'即将上线',
+    legalPrivacy:'隐私政策', legalTerms:'使用条款', shopPayNote:'付款与退款适用 Gumroad（外部支付服务商）的政策。',
 
     /* 💘 K-明星缘分测试 */
-    matchInviteTitle:'💘 K-明星缘分测试',
+    matchInviteTitle:'K-明星缘分测试',
     matchInviteSub:'我的生肖 × 本命生肖，好玩看一看',
     matchTitle:'K-明星缘分测试',
     matchLead:'填上本命的名字和生日，KOMI 就用两人的生肖算出你们的 Kemi 缘分。',
@@ -588,7 +609,7 @@ const T = {
     matchKeyring:'很快在 MOMO 小店也能见到「我的生肖 × 本命生肖」螺钿钥匙扣 🔑',
     matchShopCta:'去 MOMO 小店看螺钿生肖贴纸',
     matchShopSub:'12 种 · 1024 手帐用 · 300dpi 印刷版',
-    matchFine:'好玩而已 · 真正的生肖以农历新年为准',
+    matchFine:'好玩而已 · 真正的生肖以韩国万年历（立春）为准',
     matchBody:'💘 K-明星缘分测试 💘\n本命 {star} {szemoji} {sz} × 我 {mzemoji} {mz}\nKemi 指数 {pct}% · {rel}\n今日幸运五方色 {color}\n{line}',
     rel_h6:'六合 · 天生一对', rel_trine:'三合 · 一起更有力',
     rel_same:'同一生肖 · 像照镜子', rel_fine:'平顺 · 慢慢靠近',
@@ -700,9 +721,10 @@ const T = {
     shopFullSetSub:'Los doce de una vez',
     shopBuy:'Comprar',
     shopBuySoon:'Muy pronto',
+    legalPrivacy:'Política de privacidad', legalTerms:'Términos del servicio', shopPayNote:'Los pagos y reembolsos se rigen por las políticas de Gumroad (proveedor de pago externo).',
 
     /* 💘 Kemi Match con tu K-Star */
-    matchInviteTitle:'💘 Kemi Match con tu K-Star',
+    matchInviteTitle:'Kemi Match con tu K-Star',
     matchInviteSub:'Tu signo × el de tu bias, solo por diversión',
     matchTitle:'Kemi Match con tu K-Star',
     matchLead:'Escribe el nombre y el cumpleaños de tu bias: KOMI lee sus dos signos y te dice el Kemi que hay entre ustedes.',
@@ -718,7 +740,7 @@ const T = {
     matchKeyring:'Pronto en la tienda MOMO: llavero de nácar con tu signo × el de tu bias 🔑',
     matchShopCta:'Ver los stickers de nácar en la tienda MOMO',
     matchShopSub:'Doce placas · 1024 diario · 300dpi impresión',
-    matchFine:'Solo por diversión · el año zodiacal real sigue el Año Nuevo lunar',
+    matchFine:'Solo por diversión · el año zodiacal real sigue el calendario lunisolar coreano (Ipchun, inicio de la primavera)',
     matchBody:'💘 Kemi Match con tu K-Star 💘\nMi bias {star} {szemoji} {sz} × yo {mzemoji} {mz}\nPuntuación Kemi {pct}% · {rel}\nObangsaek de la suerte hoy: {color}\n{line}',
     rel_h6:'Seis Armonías · pareja natural', rel_trine:'Tres Armonías · juntos más fuertes',
     rel_same:'Mismo signo · como mirarse al espejo', rel_fine:'Tranquila · se acerca despacio',
@@ -2389,7 +2411,29 @@ function onComposeSubmit(){ if (editPostId) submitEdit(); else submitPost(); }
    (the one exception is the lucky colour, which turns over each day). */
 let matchState = null;   /* { star, sy, sm, sd, my, mm, md } of the reading on screen */
 
-const zodiacIndex = (year) => ((Number(year) - 1900) % 12 + 12) % 12;
+/* 띠는 양력 1월 1일이 아니라 입춘(立春, 태양 황경 315°)에 바뀐다.
+   아래 표는 한국천문연구원(KASI) 「1920~2100년 24기 입기 시각」의 입춘 날짜(KST)이고,
+   1900~1919년은 K-Sajoo가 KASI 표본으로 검증한 VSOP87 태양 황경 계산값이다.
+   201개 연도 × 4자리(MMDD) — 1900년부터 차례대로. 1920~2100년 181개 연도는 KASI 날짜와
+   전수 대조해 불일치 0건. 생일은 날짜만 받으므로 입춘일 당일은 새 띠로 본다. */
+const IPCHUN_FIRST_YEAR = 1900;
+const IPCHUN_MMDD = '02040204020502050205020402050205020502040205020502050204020502050205020402040205'
+  + '02050204020402050205020402040205020502040204020502050204020402050205020402040205'
+  + '02050204020402050205020402040205020502040204020502050204020402040205020402040204'
+  + '02050204020402040205020402040204020502040204020402050204020402040205020402040204'
+  + '02050204020402040205020402040204020402040204020402040204020402040204020402040204'
+  + '02040204020402040204020402040204020402040204020402040204020402040204020402040204'
+  + '02040203020402040204020302040204020402030204020402040203020402040204020302040204'
+  + '02040203020402040204020302040204020402030204020402040203020402040204020302030204'
+  + '02040203020302040204020302030204020402030203020402040203020302040204020302030204'
+  + '02040203020302040204020302030204020402030203020302040203020302030204020302030203'
+  + '0204';
+function zodiacIndexFromDate(y, m, d){
+  const year = Number(y);
+  const idx = Math.max(0, Math.min(IPCHUN_MMDD.length / 4 - 1, year - IPCHUN_FIRST_YEAR));
+  const zodiacYear = Number(m) * 100 + Number(d) < Number(IPCHUN_MMDD.slice(idx * 4, idx * 4 + 4)) ? year - 1 : year;
+  return ((zodiacYear - 1900) % 12 + 12) % 12;
+}
 function zodiacName(i){
   const z = ZODIAC[i] || ZODIAC[0];
   const L = getLang();
@@ -2424,7 +2468,7 @@ function matchSeed(s){
 }
 
 function matchReading(s){
-  const me = zodiacIndex(s.my), star = zodiacIndex(s.sy);
+  const me = zodiacIndexFromDate(s.my, s.mm, s.md), star = zodiacIndexFromDate(s.sy, s.sm, s.sd);
   const rel = zodiacRelation(me, star);
   const seed = matchSeed(s);
   const base = { h6: 96, same: 93, trine: 90, fine: 84, clash: 78 }[rel] || 84;
@@ -2493,7 +2537,7 @@ function syncMatchLabels(){
 function matchInviteHTML(){
   return '<div class="match-invite">'
     + '<button class="match-invite-btn" type="button" data-match-open="1">'
-    + '<span class="mi-ico" aria-hidden="true">💘</span>'
+    + '<span class="mi-ico" aria-hidden="true">' + MATCH_ORBIT_SVG + '</span>'
     + '<span class="mi-copy"><b>' + esc(t('matchInviteTitle')) + '</b><span>' + esc(t('matchInviteSub')) + '</span></span>'
     + '<span class="mi-go" aria-hidden="true">›</span>'
     + '</button></div>';
@@ -3294,26 +3338,50 @@ function shopProductHTML(p){
    The names, the sub-lines and the twelve thumbnails live in the app itself,
    so the shop still reads as a shop when the shared shelf cannot be reached.
    The shop_products row with the same id carries the price and the buy link
-   once they are set; an unset link leaves the button at "coming soon". */
+   once it is set; while a row is missing or a field is blank, the launch
+   defaults below (Gumroad) keep the cards priced and the buy buttons live.
+   A shop_products value always wins over the default, so prices and links can
+   still be changed from Supabase without touching the app. */
 const SHOP_COLLECTIONS = [
   { id: 'jagae-zodiac-wallpaper-v12', kind: 'wall',
     cover: './assets/shop/jagae-zodiac-wallpapers-v12.jpg',
     thumb: (slug) => './assets/shop/wallpaper-v12-' + slug + '.jpg',
-    titleKey: 'shopColTitleWp', subKey: 'shopColSubWp' },
+    titleKey: 'shopColTitleWp', subKey: 'shopColSubWp',
+    cardPrice: '$3.99 \u2013 $14.99', setPrice: '$9.99 \u2013 $14.99', itemPrice: '$3.99',
+    link: 'https://kulture75.gumroad.com/l/komi-jagae-wallpapers' },
   { id: 'jagae-zodiac-circle-v15', kind: 'circle',
     cover: './assets/shop/jagae-zodiac-circles-v15.jpg',
     thumb: (slug) => './assets/shop/circle-v15-' + slug + '.jpg',
-    titleKey: 'shopColTitleCi', subKey: 'shopColSubCi' },
+    titleKey: 'shopColTitleCi', subKey: 'shopColSubCi',
+    cardPrice: '$3.99 \u2013 $9.99', setPrice: '$9.99', itemPrice: '$3.99',
+    link: 'https://kulture75.gumroad.com/l/komi-jagae-circles' },
 ];
 const SHOP_SLUGS = ['01-rat', '02-ox', '03-tiger', '04-rabbit', '05-dragon', '06-snake',
   '07-horse', '08-sheep', '09-monkey', '10-rooster', '11-dog', '12-pig'];
 /* One sign's own buy link, when the user sets one (key: collection id + '|' + slug).
-   Until then that sign shows "coming soon" instead of a button that goes nowhere.
-   A per-sign row in shop_products (id: collection id + '-' + slug) also carries
-   its price and link, so the signs can be priced without touching the app. */
+   Otherwise a per-sign row in shop_products (id: collection id + '-' + slug)
+   carries its price and link, and when neither is set the sign falls back to
+   its collection's launch default (itemPrice / link in SHOP_COLLECTIONS). */
 const shopItemLinks = {};
 function shopCollectProduct(id){ return serverProducts.filter(p => p.id === id)[0] || null; }
 function shopItemProduct(colId, slug){ return serverProducts.filter(p => p.id === colId + '-' + slug)[0] || null; }
+/* price shown for a collection: the shared shop_products row wins whenever it
+   carries a value, the launch default fills the blank (cardPrice / setPrice) */
+function shopCollectPrice(c, key){
+  const p = shopCollectProduct(c.id);
+  return (p && p.price) ? p.price : (c[key] || '');
+}
+function shopCollectHref(c){
+  const p = shopCollectProduct(c.id);
+  return safeHref((p && p.link) || c.link || '');
+}
+/* one sign's price and link: per-sign link map, then a per-sign row, then default */
+function shopItemValues(c, slug){
+  const row = shopItemProduct(c.id, slug);
+  const href = safeHref(shopItemLinks[c.id + '|' + slug] || (row && row.link) || c.link || '');
+  const price = (row && row.price) || c.itemPrice || '';
+  return { href, price };
+}
 /* a per-sign row belongs to its collection's screen, never to the first screen */
 function shopItemRowIds(){
   const ids = {};
@@ -3324,8 +3392,8 @@ function shopItemRowIds(){
 }
 
 function shopCollectionHTML(c){
-  const p = shopCollectProduct(c.id);      /* the shared row: price, once it is set */
-  const price = p && p.price ? '<span class="shop-col-price">' + esc(p.price) + '</span>' : '';
+  const priceText = shopCollectPrice(c, 'cardPrice');
+  const price = priceText ? '<span class="shop-col-price">' + esc(priceText) + '</span>' : '';
   return '<button type="button" class="shop-col is-' + c.kind + '" data-shop-col="' + escAttr(c.id) + '">'
     + '<span class="shop-col-art"><img class="shop-col-img" src="' + escAttr(c.cover) + '" alt=""></span>'
     + '<span class="shop-col-body">'
@@ -3339,9 +3407,9 @@ function shopCollectionHTML(c){
 function shopItemHTML(c, slug, i){
   const z = ZODIAC[i] || {};
   const src = c.thumb(slug);
-  const row = shopItemProduct(c.id, slug);
-  const href = safeHref(shopItemLinks[c.id + '|' + slug] || (row ? row.link : '') || '');
-  const price = row && row.price ? '<b class="shop-item-price">' + esc(row.price) + '</b>' : '';
+  const v = shopItemValues(c, slug);
+  const href = v.href;
+  const price = v.price ? '<b class="shop-item-price">' + esc(v.price) + '</b>' : '';
   const buy = href
     ? '<a class="pill shop-buy" href="' + escAttr(href) + '" target="_blank" rel="noopener noreferrer">' + esc(t('shopBuy')) + '</a>'
     : '<span class="pill shop-buy is-off">' + esc(t('shopBuySoon')) + '</span>';
@@ -3359,9 +3427,9 @@ function shopItemHTML(c, slug, i){
 }
 
 function shopDetailHTML(c){
-  const p = shopCollectProduct(c.id);
-  const href = p ? safeHref(p.link) : '';
-  const price = p && p.price ? '<b class="shop-set-price">' + esc(p.price) + '</b>' : '';
+  const href = shopCollectHref(c);
+  const priceText = shopCollectPrice(c, 'setPrice');
+  const price = priceText ? '<b class="shop-set-price">' + esc(priceText) + '</b>' : '';
   const setBuy = href
     ? '<a class="pill primary shop-set-buy" href="' + escAttr(href) + '" target="_blank" rel="noopener noreferrer">' + esc(t('shopBuy')) + '</a>'
     : '<span class="pill shop-set-buy is-off">' + esc(t('shopBuySoon')) + '</span>';
@@ -3378,7 +3446,9 @@ function shopDetailHTML(c){
     +   '<div class="shop-set-copy"><b>' + esc(t('shopFullSet')) + '</b><span>' + esc(t('shopFullSetSub')) + '</span>' + price + '</div>'
     +   setBuy
     + '</section>'
-    + '<ul class="shop-items">' + SHOP_SLUGS.map((slug, i) => shopItemHTML(c, slug, i)).join('') + '</ul>';
+    + '<ul class="shop-items">' + SHOP_SLUGS.map((slug, i) => shopItemHTML(c, slug, i)).join('') + '</ul>'
+    /* payments and refunds are the external seller's (Gumroad) business, not the diary's */
+    + '<p class="shop-pay-note">' + esc(t('shopPayNote')) + '</p>';
 }
 
 function shopEmptyHTML(){
@@ -3730,9 +3800,20 @@ function renderMain(){
       + '<div class="me-stat"><b>' + mine + '</b><span>' + esc(t('posts')) + '</span></div>'
       + '<div class="me-stat"><b>' + liked + '</b><span>' + esc(t('likes')) + '</span></div>'
       + '</div>'
-      + (visiblePosts().length ? visiblePosts().map(postHTML).join('') : emptyHTML(isLikes ? t('emptyLikes') : t('emptyMine')));
+      + (visiblePosts().length ? visiblePosts().map(postHTML).join('') : emptyHTML(isLikes ? t('emptyLikes') : t('emptyMine')))
+      + legalFooterHTML();
     return;
   }
+}
+
+/* Privacy Policy · Terms of Service — the two legal pages, linked together at the
+   bottom of My Diary (never on the feed). Everything else in the app is content. */
+function legalFooterHTML(){
+  return '<nav class="legal-links" aria-label="Legal">'
+    + '<a href="./privacy.html">' + esc(t('legalPrivacy')) + '</a>'
+    + '<span class="legal-sep" aria-hidden="true">·</span>'
+    + '<a href="./terms.html">' + esc(t('legalTerms')) + '</a>'
+    + '</nav>';
 }
 
 /* Whether a Korean (or other IME) composition is in progress in the search box.
