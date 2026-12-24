@@ -18,7 +18,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { height: 100%; }
+html, body { min-height: 100%; }
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -41,12 +41,17 @@ svg { display: block; }
 ::selection { background: #EAE0CF; }
 
 /* ---------- layout ---------- */
-.app { min-height: 100dvh; }
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
 .main {
+  flex: 1 0 auto;
+  width: 100%;
   max-width: 620px;
   margin: 0 auto;
-  padding: 0 0 calc(64px + env(safe-area-inset-bottom));
-  min-height: 100dvh;
+  padding: 0 0 18px;
 }
 .view-head {
   display: flex; align-items: baseline; justify-content: space-between;
@@ -281,12 +286,11 @@ svg { display: block; }
 
 /* ---------- tab bar ---------- */
 .tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  position: sticky; bottom: 0; z-index: 50;
+  width: 100%; max-width: 620px; margin: 0 auto;
   display: grid; grid-template-columns: repeat(5, 1fr);
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-  background: rgba(255,255,255,.94);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: #FFFFFF;
   border-top: 1px solid var(--line);
 }
 .tab {
@@ -894,13 +898,12 @@ svg { display: block; }
 @media (min-width: 700px) {
   .topbar-inner, .main { max-width: 620px; }
   .sheet { border-radius: 18px 18px 0 0; }
-  .tabbar { max-width: 620px; margin: 0 auto; border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0; }
+  .tabbar { max-width: 620px; margin: 0 auto; border-top: 1px solid var(--line); }
 }
 @media (min-width: 900px) {
   body { background: #F5F5F6; }
   .app { max-width: 620px; margin: 0 auto; box-shadow: 0 0 0 1px var(--line); min-height: 100dvh; background: #fff; }
-  .tabbar { left: 50%; right: auto; transform: translateX(-50%); width: 620px; margin: 0; }
-  .tabbar { border-radius: 0; }
+  .tabbar { width: 100%; max-width: 620px; margin: 0 auto; border-radius: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
