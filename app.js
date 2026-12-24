@@ -22,7 +22,7 @@
 /* ---------- constants ---------- */
 const STORE_KEY = 'komidiary.v1';
 const LANG_KEY  = 'komidiary.lang';
-const PAGE_URL  = 'https://ajak-75.github.io/KOMI-Diary/';
+const PAGE_URL  = 'https://komi.ajakstudio.com/';
 const MAX_PHOTOS = 4;            /* kept for older callers; same slots as MAX_MEDIA */
 const MAX_MEDIA  = 4;
 const MAX_EDGE   = 1280;
