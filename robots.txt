@@ -1,4 +1,28 @@
+# KOMI's K-Culture Diary — https://komi.ajakstudio.com
+# Open to search engines and AI answer engines.
+
 User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Yeti
 Allow: /
 
 Sitemap: https://komi.ajakstudio.com/sitemap.xml

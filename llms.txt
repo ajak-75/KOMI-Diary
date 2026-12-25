@@ -1,0 +1,26 @@
+# KOMI's K-Culture Diary
+
+> KOMI-Diary is a K-culture community diary where Kemi around the world share K-culture and their own everyday — K-food, K-place, K-beauty — written by KOMI's Unnie and read by a global fandom. It runs in any browser with nothing to install, opens in the visitor's own language (16 bundled languages, others translated on the device), and includes Kemi matching, per-post live translation, dancheong stickers and the MOMO Shop.
+
+- Live app: https://komi.ajakstudio.com/
+- Studio: Ajak Studio — https://ajakstudio.com/
+- Contact: ajakstudio.lab@gmail.com
+- X (Twitter): https://x.com/KCulture75
+
+## MOMO Shop — digital goods on Gumroad
+
+- [KOMI Mother-of-Pearl Zodiac Wallpapers](https://kulture75.gumroad.com/l/komi-jagae-wallpapers) — twelve Korean zodiac phone wallpapers in mother-of-pearl (jagae) style, static and live. $3.99–$14.99.
+- [KOMI Mother-of-Pearl Zodiac Circles](https://kulture75.gumroad.com/l/komi-jagae-circles) — twelve Korean zodiac circles in mother-of-pearl style: watch face, sticker and printable. $3.99–$9.99.
+- MOMO Shop on Gumroad: https://kulture75.gumroad.com
+
+## Other Ajak Studio sites
+
+- KOMI & MOMO POP: https://ajak-75.github.io/komi-pop/
+- KOMI & MOMO BUBBLE SHOOTER: https://ajak-75.github.io/komi-momo-bubble-merge/
+- Ajak Showcase: https://ajak-75.github.io/
+
+## Policies
+
+- Privacy Policy: https://komi.ajakstudio.com/privacy.html
+- Terms of Service: https://komi.ajakstudio.com/terms.html
+- Sitemap: https://komi.ajakstudio.com/sitemap.xml
