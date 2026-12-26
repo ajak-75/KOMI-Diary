@@ -7,11 +7,55 @@
 - Contact: ajakstudio.lab@gmail.com
 - X (Twitter): https://x.com/KCulture75
 
-## MOMO Shop — digital goods on Gumroad
+## MOMO Shop — digital goods
 
-- [KOMI Mother-of-Pearl Zodiac Wallpapers](https://kulture75.gumroad.com/l/komi-jagae-wallpapers) — twelve Korean zodiac phone wallpapers in mother-of-pearl (jagae) style, static and live. $3.99–$14.99.
-- [KOMI Mother-of-Pearl Zodiac Circles](https://kulture75.gumroad.com/l/komi-jagae-circles) — twelve Korean zodiac circles in mother-of-pearl style: watch face, sticker and printable. $3.99–$9.99.
-- MOMO Shop on Gumroad: https://kulture75.gumroad.com
+- Seller: Ajak Studio
+- Storefront: https://kulture75.gumroad.com
+- Checkout and delivery: Gumroad (external payment provider) — instant digital download, no physical item is shipped
+- Payments and refunds: under Gumroad's policies; because these are digital products, all sales are final after download
+- Watermark policy: the public previews on komi.ajakstudio.com carry a watermark; paid files are watermark-free
+- Prices: USD — phone wallpapers $3.99–$14.99, circle goods $3.99–$9.99
+- Questions and support: ajakstudio.lab@gmail.com
+
+### Product specification table
+
+| Product | Variant | Price (USD) | Files | Format and resolution | Notes |
+|---|---|---|---|---|---|
+| KOMI Mother-of-Pearl Zodiac Wallpapers (Phone · Static + Live) — https://kulture75.gumroad.com/l/komi-jagae-wallpapers | Single Sign · Rat / Ox / Tiger / Rabbit / Dragon / Snake / Horse / Sheep / Monkey / Rooster / Dog / Pig (12 versions) | 3.99 | 1 ZIP per sign: 2 JPG + README | JPG 1170 × 2532 px (19.5:9), with red Ajak Studio seal and without seal | One zodiac sign of your choice; static only |
+| same | Full 12 Signs · Static | 9.99 | 4 ZIP parts: 12 JPG with seal + 12 JPG without seal + README | JPG 1170 × 2532 px (19.5:9) | All 12 signs; static only |
+| same | All-in-One · 12 Static + 12 Live | 14.99 | 10 ZIP parts: static pack (4) + live MP4 loops (6) + HOW-TO-APPLY guide (Korean, English, Japanese) | Static JPG 1170 × 2532 px (19.5:9); live MP4 480 × 1038 px (19.5:9), H.264, 30 fps, 5-second seamless loop, silent | Live MP4 is lock screen only; the home screen uses the static JPG |
+| KOMI Mother-of-Pearl Zodiac Circles (Watch · Sticker · Print) — https://kulture75.gumroad.com/l/komi-jagae-circles | Single Sign · Rat / Ox / Tiger / Rabbit / Dragon / Snake / Horse / Sheep / Monkey / Rooster / Dog / Pig (12 versions) | 3.99 | 1 ZIP per sign: 1 PNG + 1 JPG + README | PNG + JPG, 1024 × 1024 px each | Circular medallion; outside the circle is solid black #000000 (not transparent) |
+| same | Full 12 Signs · Circle Set | 9.99 | 5 ZIP parts: 12 PNG + 12 JPG + 4×3 preview sheet (00-preview-sheet-4x3.jpg) + README | PNG + JPG, 1024 × 1024 px each | Static circles — no live MP4 or video files are included |
+
+Offer counts: wallpapers 14 versions (price range $3.99–$14.99, availability InStock); circles 13 versions (price range $3.99–$9.99, availability InStock).
+
+### KOMI Mother-of-Pearl Zodiac Wallpapers (Phone · Static + Live)
+
+- Live page: https://kulture75.gumroad.com/l/komi-jagae-wallpapers
+- What it is: twelve Korean zodiac animals (rat, ox, tiger, rabbit, dragon, snake, horse, sheep, monkey, rooster, dog, pig) in mother-of-pearl (jagae) style on black lacquer — 19.5:9 phone wallpapers
+- Static files: high-resolution JPG, 1170 × 2532 px, each sign in two versions — with the small red Ajak Studio seal and without it
+- Live files: silent 5-second seamless loop MP4, 480 × 1038 px, 30 fps, H.264 (All-in-One only)
+- Live MP4 compatibility: lock screen only — Galaxy / Android built-in video wallpaper plays on the lock screen only; the home screen uses the static JPG. To animate the home screen, use Samsung's free official app Good Lock → Wonderland (Galaxy Store) or another live wallpaper app. iPhone (iOS) cannot set an MP4 directly — convert it with an app such as intoLive to a Live Photo (up to 3 seconds) or use the static JPG.
+- Included in All-in-One: Full 12 Signs static pack (with seal and without seal) + 12 live MP4 loops + HOW-TO-APPLY guide
+- Birth-year guide: zodiac signs follow the lunar year beginning at Ipchun (around February 4)
+- License: personal use only — no resale, redistribution, sharing or commercial reuse; digital product, no refunds after download
+- Watermarks: public previews on komi.ajakstudio.com are watermarked previews; paid files are watermark-free
+
+### KOMI Mother-of-Pearl Zodiac Circles (Watch · Sticker · Print)
+
+- Live page: https://kulture75.gumroad.com/l/komi-jagae-circles
+- What it is: twelve Korean zodiac circle medallions in mother-of-pearl (jagae) style — circular artworks for watch faces, phone wallpapers, profile pictures, stickers and small prints
+- Files: 1024 × 1024 px PNG + JPG for every sign; Full 12 adds a 4 × 3 preview sheet (00-preview-sheet-4x3.jpg); every ZIP includes README.txt
+- Background note: the circular medallion sits on a deep black background — outside the circle is solid black #000000 (not transparent)
+- Live animation: none — this is the static circle collection, no live MP4 or video files are included
+- Watch faces: Galaxy Watch — Galaxy Wearable → Watch faces → My photo; Apple Watch — Photos → Share → Create watch face
+- License: personal use and decoration only — no resale, redistribution or commercial reuse; digital product, no refunds after download
+- Watermarks: public previews on komi.ajakstudio.com are watermarked previews; paid files are watermark-free
+
+### Machine-readable structured data
+
+- Product JSON-LD (Product + AggregateOffer + Offer + additionalProperty): embedded in https://komi.ajakstudio.com/ (index.html)
+- Product images (watermarked public previews): https://komi.ajakstudio.com/assets/shop/jagae-zodiac-wallpapers-v12.jpg · https://komi.ajakstudio.com/assets/shop/jagae-zodiac-circles-v15.jpg
 
 ## Other Ajak Studio sites
 

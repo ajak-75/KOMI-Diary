@@ -701,6 +701,34 @@ svg { display: block; }
 @keyframes shopLivePulse { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1.25); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .shop-live-dot::after { animation: none; opacity: .5; } }
 .shop-live-note { margin: 7px auto 0; max-width: 32ch; font-size: 12px; line-height: 1.62; color: #BDB2A0; word-break: keep-all; }
+/* MOMO Shop — compact product facts (v67): a closed <details> row between the
+   full-set card and the shelf. No colour of its own beyond the beige card lines,
+   no motion; opening it shows the exact file sizes and compatibility notes. */
+.shop-spec {
+  margin: 0 16px 16px; border: 1px solid var(--line); border-radius: 16px;
+  background: #FAFAF8; text-align: left;
+}
+.shop-spec-sum {
+  display: flex; align-items: center; gap: 8px; padding: 12px 14px;
+  cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent;
+}
+.shop-spec-sum::-webkit-details-marker { display: none; }
+.shop-spec-label { flex: none; font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); word-break: keep-all; }
+.shop-spec-chip { flex: 1; min-width: 0; font-size: 11.5px; color: var(--ink-3); letter-spacing: .01em; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-spec-sum::after {
+  content: "+"; flex: none; width: 18px; height: 18px; display: grid; place-items: center;
+  font-size: 14px; font-weight: 700; line-height: 1; color: var(--ink-2);
+  border: 1px solid var(--line); border-radius: 50%; background: #fff;
+}
+.shop-spec[open] .shop-spec-sum::after { content: "\2212"; }
+.shop-spec[open] .shop-spec-sum { border-bottom: 1px solid var(--line); }
+.shop-spec-list { list-style: none; margin: 0; padding: 11px 14px 12px; display: flex; flex-direction: column; gap: 7px; }
+.shop-spec-list li { position: relative; padding-left: 12px; font-size: 11.5px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere; }
+.shop-spec-list li::before { content: ""; position: absolute; left: 0; top: .68em; width: 4px; height: 4px; border-radius: 50%; background: #D8C7AC; }
+[dir="rtl"] .shop-spec { text-align: right; }
+[dir="rtl"] .shop-spec-chip { direction: ltr; unicode-bidi: isolate; text-align: right; }
+[dir="rtl"] .shop-spec-list li { padding-left: 0; padding-right: 12px; }
+[dir="rtl"] .shop-spec-list li::before { left: auto; right: 0; }
 .shop-items { list-style: none; margin: 0; padding: 0 16px 30px; display: flex; flex-direction: column; gap: 14px; }
 .shop-item { background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
 .shop-item-art {

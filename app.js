@@ -228,6 +228,12 @@ const T = {
     shopFullSetSub:'All twelve at once',
     shopLiveTitle:'Live Motion Preview (lock screen)',
     shopLiveNote:'Watermark-free hi-res JPG + 5s live MP4 loops are included in the $14.99 full set. (Static JPG for home screen.)',
+    shopSpecs:'Specs',
+    shopSpecWpFmt:'1170 × 2532 px JPG (19.5:9) · 12 signs, with or without seal',
+    shopSpecWpLive:'Live MP4 480 × 1038 px · 5 s loop · silent — lock screen only (home screen: static JPG)',
+    shopSpecCiFmt:'1024 × 1024 px PNG + JPG · 12 signs · watch face, wallpaper, profile, sticker, small print',
+    shopSpecCiBg:'Solid black #000000 outside the circle (not transparent) · no live MP4 in this set',
+    shopSpecPolicy:'Paid files are watermark-free · instant digital download via Gumroad · previews here carry a watermark',
     shopBuy:'Buy',
     shopBuySoon:'Coming soon',
     legalPrivacy:'Privacy Policy', legalTerms:'Terms of Service', shopPayNote:'Payment and refunds are handled under Gumroad’s (external payment provider) policies.',
@@ -359,6 +365,12 @@ const T = {
     shopFullSetSub:'12종을 한 번에 받아요',
     shopLiveTitle:'라이브 모션 미리보기 (잠금화면용)',
     shopLiveNote:'워터마크 없는 고화질 정지 JPG + 5초 라이브 MP4는 $14.99 풀세트에 포함돼요. (홈 화면은 정지 JPG)',
+    shopSpecs:'제품 사양',
+    shopSpecWpFmt:'1170 × 2532 px JPG(19.5:9) · 12종 · 낙관 있음/없음',
+    shopSpecWpLive:'라이브 MP4 480 × 1038 px · 5초 무한루프 · 무음 — 잠금화면 전용 (홈 화면은 정지 JPG)',
+    shopSpecCiFmt:'1024 × 1024 px PNG + JPG · 12종 · 워치 페이스·배경화면·프로필·스티커·소형 인쇄',
+    shopSpecCiBg:'원 바깥은 순수 검정 #000000(투명 아님) · 이 세트에는 라이브 MP4 없음',
+    shopSpecPolicy:'유료 원본은 워터마크 없음 · Gumroad 즉시 다운로드 · 이 화면 미리보기에는 워터마크가 있어요',
     shopBuy:'구매하기',
     shopBuySoon:'준비 중',
     legalPrivacy:'개인정보처리방침', legalTerms:'이용약관', shopPayNote:'결제 및 환불은 Gumroad(외부 결제사) 정책이 적용됩니다.',
@@ -492,6 +504,12 @@ const T = {
     shopFullSetSub:'12種をまとめて',
     shopLiveTitle:'ライブ壁紙プレビュー（ロック画面用）',
     shopLiveNote:'ウォーターマークなしの高画質静止JPG＋5秒ライブ動画MP4は$14.99フルセットに含まれています。（ホーム画面は静止JPG）',
+    shopSpecs:'仕様',
+    shopSpecWpFmt:'1170 × 2532 px JPG（19.5:9）・12種・落款あり／なし',
+    shopSpecWpLive:'ライブMP4 480 × 1038 px・5秒ループ・無音 — ロック画面専用（ホーム画面は静止JPG）',
+    shopSpecCiFmt:'1024 × 1024 px PNG＋JPG・12種・ウォッチフェイス・壁紙・プロフィール・ステッカー・小サイズ印刷',
+    shopSpecCiBg:'円の外側は純黒 #000000（透明ではありません）・このセットにライブMP4はありません',
+    shopSpecPolicy:'有料データはウォーターマークなし・Gumroadで即時ダウンロード・この画面のプレビューにはウォーターマークがあります',
     shopBuy:'購入する',
     shopBuySoon:'準備中',
     legalPrivacy:'プライバシーポリシー', legalTerms:'利用規約', shopPayNote:'お支払いと返金にはGumroad（外部決済事業者）のポリシーが適用されます。',
@@ -625,6 +643,12 @@ const T = {
     shopFullSetSub:'一次收下 12 款',
     shopLiveTitle:'动态壁纸预览（锁屏专用）',
     shopLiveNote:'无水印高清静态 JPG + 5 秒动态 MP4 已包含在 $14.99 全套中。（主屏幕请用静态 JPG）',
+    shopSpecs:'规格',
+    shopSpecWpFmt:'1170 × 2532 px JPG（19.5:9）· 12款 · 含印章/无印章',
+    shopSpecWpLive:'动态 MP4 480 × 1038 px · 5 秒循环 · 静音 — 仅锁屏（主屏幕用静态 JPG）',
+    shopSpecCiFmt:'1024 × 1024 px PNG + JPG · 12款 · 表盘·壁纸·头像·贴纸·小幅打印',
+    shopSpecCiBg:'圆外为纯黑 #000000（非透明）· 本套不含动态 MP4',
+    shopSpecPolicy:'付费文件无水印 · Gumroad 即时下载 · 本页预览带水印',
     shopBuy:'立即购买',
     shopBuySoon:'即将上线',
     legalPrivacy:'隐私政策', legalTerms:'使用条款', shopPayNote:'付款与退款适用 Gumroad（外部支付服务商）的政策。',
@@ -758,6 +782,12 @@ const T = {
     shopFullSetSub:'Los doce de una vez',
     shopLiveTitle:'Vista previa en vivo (pantalla de bloqueo)',
     shopLiveNote:'JPG de alta resolución sin marca de agua + videos en vivo MP4 de 5 s incluidos en el set completo de $14.99. (Para la pantalla de inicio, JPG estático.)',
+    shopSpecs:'Ficha técnica',
+    shopSpecWpFmt:'JPG de 1170 × 2532 px (19.5:9) · 12 signos, con o sin sello',
+    shopSpecWpLive:'MP4 en vivo 480 × 1038 px · bucle de 5 s · sin sonido — solo pantalla de bloqueo (inicio: JPG estático)',
+    shopSpecCiFmt:'PNG + JPG de 1024 × 1024 px · 12 signos · esfera de reloj, fondo, perfil, sticker, impresión pequeña',
+    shopSpecCiBg:'Fuera del círculo es negro puro #000000 (no transparente) · este set no incluye MP4 en vivo',
+    shopSpecPolicy:'Los archivos de pago no llevan marca de agua · descarga instantánea en Gumroad · las vistas previas de aquí sí la llevan',
     shopBuy:'Comprar',
     shopBuySoon:'Muy pronto',
     legalPrivacy:'Política de privacidad', legalTerms:'Términos del servicio', shopPayNote:'Los pagos y reembolsos se rigen por las políticas de Gumroad (proveedor de pago externo).',
@@ -3573,6 +3603,23 @@ function shopItemHTML(c, slug, i){
     + '</div></li>';
 }
 
+/* MOMO Shop — product facts (v67): one closed <details> row between the full-set
+   card and the shelf. The numbers are the same in every language; the three
+   sentences come from the shop's i18n table, so a reader opens the row in
+   their own language and search engines still get the facts in the HTML. */
+function shopSpecHTML(c){
+  const wall = c.kind === 'wall';
+  const chip = wall ? '1170×2532 JPG · 480×1038 MP4' : '1024×1024 PNG + JPG';
+  const rows = wall
+    ? [t('shopSpecWpFmt'), t('shopSpecWpLive'), t('shopSpecPolicy')]
+    : [t('shopSpecCiFmt'), t('shopSpecCiBg'), t('shopSpecPolicy')];
+  return '<details class="shop-spec">'
+    + '<summary class="shop-spec-sum"><span class="shop-spec-label">' + esc(t('shopSpecs')) + '</span>'
+    +   '<span class="shop-spec-chip">' + esc(chip) + '</span></summary>'
+    + '<ul class="shop-spec-list">' + rows.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>'
+    + '</details>';
+}
+
 function shopDetailHTML(c){
   const href = shopCollectHref(c);
   const priceText = shopCollectPrice(c, 'setPrice');
@@ -3592,6 +3639,7 @@ function shopDetailHTML(c){
       + '<p class="shop-live-note">' + esc(t('shopLiveNote')) + '</p>'
       + '</section>'
     : '';
+  const spec = shopSpecHTML(c);
   return '<div class="feed-head-pad"></div>'
     + '<div class="shop-crumb"><button type="button" class="shop-back" data-shop-back="1">'
     +   '<span aria-hidden="true">\u2039</span>' + esc(t('shop')) + '</button></div>'
@@ -3605,6 +3653,7 @@ function shopDetailHTML(c){
     +   '<div class="shop-set-copy"><b>' + esc(t('shopFullSet')) + '</b><span>' + esc(t('shopFullSetSub')) + '</span>' + price + '</div>'
     +   setBuy
     + '</section>'
+    + spec
     + live
     + '<ul class="shop-items">' + SHOP_SLUGS.map((slug, i) => shopItemHTML(c, slug, i)).join('') + '</ul>'
     /* payments and refunds are the external seller's (Gumroad) business, not the diary's */
