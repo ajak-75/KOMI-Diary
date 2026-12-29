@@ -1,4 +1,4 @@
-/* KOMI's K-Culture Diary — pure white + warm beige 3D K diary palette
+/* Ajak — pure white + warm beige 3D A diary palette
    Palette: #FFFFFF bg · #E5E7EB hairlines · #1F1D19 charcoal K · #D8C7AC diary beige · #B9382C button red */
 
 :root {
@@ -75,7 +75,7 @@ svg { display: block; }
 .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; min-width: 0; }
 .brand-mark { width: 36px; height: 36px; flex: none; object-fit: contain; background: transparent; }
 .brand-copy { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
-.brand-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.brand-title { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .dc-emblem { width: 17px; height: 17px; flex: none; }
 .brand-sub { font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar-actions { display: flex; align-items: center; gap: 4px; }

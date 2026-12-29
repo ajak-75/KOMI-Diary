@@ -1,4 +1,4 @@
-# 🐾 KOMI's K-Culture Diary
+# 🐾 Ajak (formerly KOMI's K-Culture Diary)
 
 A thread-style PWA where the whole world reads **KOMI's everyday-Korea diary** — K-food, K-place, K-beauty and daily life — written by **KOMI's Unnie** (@ajakstudio.lab) and read by global fans.
 

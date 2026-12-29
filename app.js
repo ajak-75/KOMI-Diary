@@ -1,4 +1,4 @@
-/* KOMI's K-Culture Diary — app.js
+/* Ajak — app.js
    Vanilla JS thread-style feed. Data persists in localStorage (komidiary.v1).
    Dancheong palette accents: #4B7F9F #E05A47 #EB7A2D #6E946B #D9B44A */
 
@@ -2805,7 +2805,7 @@ function bragOnDiary(){
     line,
   });
   closeSheet($('#matchSheet'));
-  setTimeout(() => { openCompose({ body, tags: '#KemiMatch #KOMIDiary' }); toast(t('matchFilled')); }, 300);
+  setTimeout(() => { openCompose({ body, tags: '#KemiMatch #Ajak' }); toast(t('matchFilled')); }, 300);
 }
 
 /* ---------- sheet ---------- */
@@ -2851,7 +2851,7 @@ function toast(msg){
 function postLink(p){ return PAGE_URL + '#d=' + p.id; }
 
 async function sharePost(p){
-  const data = { title: "KOMI's K-Culture Diary", text: p.body.slice(0, 120), url: postLink(p) };
+  const data = { title: "Ajak", text: p.body.slice(0, 120), url: postLink(p) };
   if (navigator.share) {
     try { await navigator.share(data); toast(t('sharedTo')); return; }
     catch(e) { if (e && e.name === 'AbortError') return; }
@@ -3140,7 +3140,7 @@ const UI_CACHE = 'komi_ui_i18n_';
 const UI_CACHE_VER = 2;
 const UI_KEEP = { shopLinkPh:1, shopPricePh:1, tagPlaceholder:1, dateLocale:1 };  /* the same words in every language */
 /* a {token} and the app's own names travel through the translator untouched */
-const PH_RE = /\{[a-zA-Z][a-zA-Z0-9_]*\}|MOMO Shop|K-Star Kemi Match|KOMI's K-Culture Diary|K-Star|K-Culture|KOMI|MOMO|Kemi|Dancheong|Obangsaek/g;
+const PH_RE = /\{[a-zA-Z][a-zA-Z0-9_]*\}|MOMO Shop|K-Star Kemi Match|KOMI's Unnie|K-Star|K-Culture|Ajak|KOMI|MOMO|Kemi|Dancheong|Obangsaek/g;
 const PUA_RE = /[\uE000-\uE0FF]/g;
 let uiDictLoading = {};
 

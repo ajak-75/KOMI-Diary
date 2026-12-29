@@ -1,4 +1,4 @@
-# KOMI's K-Culture Diary — https://komi.ajakstudio.com
+# Ajak — https://komi.ajakstudio.com
 # Open to search engines and AI answer engines.
 
 User-agent: *

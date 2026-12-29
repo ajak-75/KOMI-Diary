@@ -1,4 +1,4 @@
-/* KOMI's K-Culture Diary \u2014 world languages
+/* Ajak \u2014 world languages
    Eleven languages the app carries itself, so a visitor whose phone speaks one
    of them sees the first page in it at once, with no request and no waiting.
    Five more (ko, en, ja, zh, es) are written out inside app.js; any other
