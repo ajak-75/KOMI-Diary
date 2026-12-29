@@ -2984,10 +2984,10 @@ function avatarHTML(p, size){
   return '<span class="avatar-fallback ' + cls + '" aria-hidden="true">' + esc(letter) + '</span>';
 }
 
-function tagChipHTML(tag, i, count, label){
+function tagChipHTML(tag, i, count, label, active){
   const c = DC[i % DC.length];
   const n = count ? '<b class="chip-n">' + esc(count) + '</b>' : '';
-  return '<button type="button" class="chip dc-chip" data-tag="' + escAttr(tag) + '" style="--dc: ' + c + '">#' + esc(label || tag) + n + '</button>';
+  return '<button type="button" class="chip dc-chip' + (active ? ' is-active' : '') + '" data-tag="' + escAttr(tag) + '" style="--dc: ' + c + '">#' + esc(label || tag) + n + '</button>';
 }
 
 /* Server media arrive as plain URL strings (media_urls), with no kind attached —
@@ -3958,7 +3958,7 @@ function renderMain(){
       '<div class="view-head"><h2 class="view-title">' + esc(t('searchTitle')) + '</h2></div>'
       + '<div class="search-wrap"><input id="searchInput" class="search-input" type="search" placeholder="' + escAttr(t('searchPlaceholder')) + '" value="' + escAttr(state.searchQuery || '') + '"></div>'
       + (tags.length && tags[0].fallback ? '' : '<div class="tag-cloud-head">' + esc(t('popTags')) + '</div>')
-      + '<div class="tag-cloud">' + tags.map((tg, i) => tagChipHTML(tg.tag, i, tg.count, tg.label)).join('') + '</div>'
+      + '<div class="tag-cloud">' + tags.map((tg, i) => tagChipHTML(tg.tag, i, tg.count, tg.label, state.filterTag === tg.tag)).join('') + '</div>'
       + note
       + (visiblePosts().length ? visiblePosts().map(postHTML).join('') : emptyHTML(state.searchQuery || state.filterTag ? t('emptySearch') : t('emptyFeed')));
     const si = $('#searchInput');
@@ -4160,9 +4160,24 @@ function onMainClick(e){
 
   const chip = target.closest('[data-tag]');
   if (chip) {
-    state.searchQuery = '';
-    state.filterTag = chip.dataset.tag;
-    go('search');
+    const tag = chip.dataset.tag;
+    /* tapping the active tag chip again on Search lifts that filter */
+    const togglingOff = currentView === 'search' && state.filterTag === tag;
+    if (togglingOff) {
+      state.filterTag = null;
+    } else {
+      state.searchQuery = '';
+      state.filterTag = tag;
+    }
+    save(state);
+    /* go() returns early when the view is already open, so a chip tapped from
+       inside Search has to re-render right here or the filter never shows. */
+    if (currentView === 'search') {
+      render();
+      window.scrollTo(0, 0);
+    } else {
+      go('search');
+    }
     return;
   }
 
