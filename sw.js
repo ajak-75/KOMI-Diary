@@ -1,5 +1,5 @@
 /* Ajak — service worker (offline-first shell) */
-const CACHE = 'komidiary-v68-ajak1';
+const CACHE = 'komidiary-v69-ajak2';
 const SHELL = [
   './',
   './index.html',
@@ -10,9 +10,9 @@ const SHELL = [
   './i18n-world.js',
   './manifest.webmanifest',
   './icon.svg',
-  './img/ajak-logo.png?v=ajak2',
-  './icons/favicon-32.png?v=ajak2',
-  './icons/apple-touch-icon.png?v=ajak2',
+  './img/ajak-logo.png?v=ajak3',
+  './icons/favicon-32.png?v=ajak3',
+  './icons/apple-touch-icon.png?v=ajak3',
   './img/komi-avatar.jpg?v=beige1',
   './img/momo-avatar.jpg',
   './img/momo-shop-banner.jpg',
@@ -63,8 +63,8 @@ const SHELL = [
   './assets/shop/circle-v15-10-rooster.jpg?v=wm2',
   './assets/shop/circle-v15-11-dog.jpg?v=wm2',
   './assets/shop/circle-v15-12-pig.jpg?v=wm2',
-  './icons/icon-192.png?v=ajak2',
-  './icons/icon-512.png?v=ajak2',
+  './icons/icon-192.png?v=ajak3',
+  './icons/icon-512.png?v=ajak3',
 ];
 
 self.addEventListener('install', (e) => {
