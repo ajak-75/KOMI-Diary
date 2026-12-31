@@ -540,34 +540,63 @@ svg { display: block; }
 }
 
 /* ---------- MOMO Shop ---------- */
+/* P0 2026-12-31: a compact hero — the banner band, Momo's face and line — so the
+   two collection rows with their prices sit inside the first phone screen. */
 .shop-hero {
-  margin: 14px 16px 4px; background: #fff;
-  border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+  margin: 10px 16px 0; background: #fff;
+  border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
 }
-.shop-hero-frame { aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-soft); }
-.shop-hero-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
-.shop-hero-body { padding: 13px 15px 16px; }
-.shop-hero-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.shop-hero-frame { aspect-ratio: 16 / 6; overflow: hidden; background: var(--accent-soft); }
+.shop-hero-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+.shop-hero-body { padding: 9px 12px 10px; }
+.shop-hero-id { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .shop-hero-ava {
-  width: 42px; height: 42px; flex: none; border-radius: 50%; object-fit: cover;
+  width: 34px; height: 34px; flex: none; border-radius: 50%; object-fit: cover;
   border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line);
 }
 .shop-hero-meta { display: flex; flex-direction: column; min-width: 0; }
-.shop-hero-name { font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
+.shop-hero-name { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
 .shop-hero-role {
-  color: var(--ink-3); font-size: 11.5px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--ink-3); font-size: 11px; line-height: 1.3;
+  word-break: keep-all; overflow-wrap: anywhere;
 }
 .shop-hero-line {
-  margin: 11px 0 0; padding: 11px 13px; border-radius: 14px;
+  margin: 8px 0 0; padding: 8px 11px; border-radius: 12px;
   background: var(--accent-soft); color: var(--ink);
-  font-size: 14px; line-height: 1.6; word-break: keep-all;
+  font-size: 12.5px; line-height: 1.5; word-break: keep-all;
 }
-.shop-add {
-  display: flex; width: 100%; justify-content: center;
-  margin-top: 12px; padding: 11px 16px; font-size: 14px;
+/* the add-a-product door: a small quiet link under the shelf, not a main button */
+.shop-admin { display: flex; justify-content: center; padding: 20px 16px 10px; }
+.shop-add-quiet {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 38px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; color: var(--ink-3); font-size: 12.5px; font-weight: 600; letter-spacing: -.01em;
 }
-.shop-add:active { transform: scale(.99); }
+.shop-add-quiet:active { background: var(--chip); }
+
+/* one thin line on the Home feed into the shop (P0 2026-12-31) */
+.shop-chip-row { padding: 8px 16px 0; }
+.shop-chip {
+  display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
+  padding: 6px 10px 6px 9px; border: 1px solid var(--beige-line); border-radius: 999px;
+  background: #FBF8F2; color: var(--ink);
+  font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.35; text-align: left;
+}
+.shop-chip:active { background: var(--accent-soft); }
+.shop-chip-ico { flex: none; color: var(--ink-2); }
+.shop-chip-text { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.shop-chip-go { flex: none; color: var(--ink-3); font-size: 15px; font-weight: 700; line-height: 1; }
+/* Arabic and other right-to-left pages: the price range keeps its left-to-right order */
+[dir="rtl"] .shop-chip-text,
+[dir="rtl"] .shop-col-price,
+[dir="rtl"] .shop-set-price { direction: ltr; unicode-bidi: isolate; }
+/* narrow phones (320–340): a slightly shallower banner and smaller cover keep the
+   first collection row whole above the tab bar */
+@media (max-width: 340px) {
+  .shop-hero-frame { aspect-ratio: 16 / 5.2; }
+  .shop-hero-line { font-size: 12px; }
+  .shop-col-art { width: 96px; }
+}
 
 .shop-shelf-head { display: flex; align-items: baseline; justify-content: space-between; padding: 18px 16px 8px; }
 .shop-shelf-head b { font-size: 13px; font-weight: 800; letter-spacing: .01em; }
@@ -627,21 +656,23 @@ svg { display: block; }
 .shop-empty p { margin: 8px auto 18px; max-width: 30ch; color: var(--ink-3); font-size: 13px; line-height: 1.65; word-break: keep-all; }
 .shop-empty .shop-add { max-width: 260px; margin: 0 auto; }
 
-/* two collections: the whole first screen of the shop */
-.shop-cols { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 24px; }
+/* two collections: the whole first screen of the shop — compact rows so both
+   titles, prices and the CTA fit in the first phone screen (P0 2026-12-31) */
+.shop-cols { display: flex; flex-direction: column; gap: 10px; padding: 10px 16px 6px; }
 .shop-col {
-  display: block; width: 100%; padding: 0; text-align: left; color: inherit; font: inherit;
-  background: #fff; border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+  display: flex; align-items: stretch; width: 100%; padding: 0; text-align: left; color: inherit; font: inherit;
+  background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
   box-shadow: 0 1px 2px rgba(17, 17, 17, .04); cursor: pointer;
 }
 .shop-col:active { transform: scale(.995); }
-.shop-col-art { display: block; background: #0B0B0C; }
-.shop-col-img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
-.shop-col-body { display: block; padding: 13px 15px 15px; }
-.shop-col-title { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; word-break: keep-all; }
-.shop-col-sub { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; word-break: keep-all; }
-.shop-col-price { display: block; margin-top: 6px; font-size: 15px; font-weight: 800; color: var(--ink); }
-.shop-col-cta { display: inline-flex; align-items: center; gap: 5px; margin-top: 11px; font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.shop-col-art { display: block; flex: none; width: 106px; background: #0B0B0C; }
+.shop-col-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shop-col-body { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 10px 12px 10px 13px; }
+.shop-col-title { display: block; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.32; word-break: keep-all; }
+.shop-col-sub { display: block; margin-top: 3px; font-size: 11.5px; color: var(--ink-3); line-height: 1.42; word-break: keep-all; }
+.shop-col-foot { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; margin-top: auto; padding-top: 6px; }
+.shop-col-price { display: block; font-size: 13.5px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.shop-col-cta { display: inline-flex; align-items: center; gap: 3px; flex: none; font-size: 12.5px; font-weight: 800; color: var(--ink); white-space: nowrap; }
 [dir="rtl"] .shop-col { text-align: right; }
 
 /* a collection's own screen: the set on top, the twelve signs one by one */
@@ -652,14 +683,26 @@ svg { display: block; }
   background: #F5F5F5; border: 0; border-radius: 999px; cursor: pointer;
 }
 .shop-back:active { background: #ECECEC; }
-.shop-detail-head { padding: 12px 16px 16px; text-align: center; }
-.shop-detail-cover { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 20px; background: #0B0B0C; }
-.shop-detail-title { margin: 14px 0 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.35; word-break: keep-all; }
-.shop-detail-sub { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+.shop-detail-head { padding: 8px 16px 10px; text-align: center; }
+.shop-detail-cover { display: block; width: min(204px, 60vw); margin: 0 auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 20px; background: #0B0B0C; }
+.shop-detail-title { margin: 12px 0 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.35; word-break: keep-all; }
+.shop-detail-sub { margin: 5px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
 .shop-set {
-  display: flex; align-items: center; gap: 12px; margin: 0 16px 16px; padding: 12px 13px;
+  display: flex; align-items: center; gap: 12px; margin: 0 16px 12px; padding: 11px 13px;
   border: 1px solid var(--beige-line); border-radius: 18px;
   background: linear-gradient(135deg, #FAF6EE 0%, #F1E8D8 100%);
+}
+/* the buyer's promise, in the fold right under the full-set card (P0 2026-12-31) */
+.shop-trust {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  margin: 0 16px 12px; padding: 8px 12px;
+  border: 1px solid var(--beige-line); border-radius: 12px; background: #FBF8F2;
+  color: var(--ink); font-size: 11.5px; font-weight: 700; letter-spacing: -.01em;
+  line-height: 1.35; text-align: center; word-break: keep-all;
+}
+.shop-trust-ico {
+  flex: none; width: 16px; height: 16px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--ink); color: #fff; font-size: 10px; font-weight: 800; line-height: 1;
 }
 .shop-set-art { width: 58px; height: 58px; flex: none; border-radius: 14px; object-fit: cover; }
 .shop-set-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }

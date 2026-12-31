@@ -101,7 +101,7 @@ const DEFAULT_NICK = "KOMI's Unnie";   /* the app's own pen name — never the G
 /* Free round dancheong stickers for the diaries — one per post. The artwork is
    cut out of the sticker sheet the user sent, with its white paper removed. */
 const STICKERS = [1, 2, 3, 4, 5];
-const stickerSrc = (n) => './img/dancheong-' + n + '.png';
+const stickerSrc = (n) => './img/dancheong-' + n + '-144.webp';
 const validSticker = (n) => (STICKERS.indexOf(Number(n)) >= 0 ? Number(n) : 0);
 
 const STAMP_SVG = '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">'
@@ -222,7 +222,7 @@ const T = {
     shopColTitleWp:'Jagae Zodiac Phone Wallpapers',
     shopColTitleCi:'Jagae Zodiac Round Goods',
     shopColSubWp:'19.5:9 full screen · 12 still JPG + 12 live MP4 loops',
-    shopColSubCi:'Watch face · sticker · print · 12 designs · 1024',
+    shopColSubCi:'Watch face · sticker · print · 12 designs',
     shopColOpen:'See all 12',
     shopFullSet:'Full set of 12',
     shopFullSetSub:'All twelve at once',
@@ -234,6 +234,7 @@ const T = {
     shopSpecCiFmt:'1024 × 1024 px PNG + JPG · 12 signs · watch face, wallpaper, profile, sticker, small print',
     shopSpecCiBg:'Solid black #000000 outside the circle (not transparent) · no live MP4 in this set',
     shopSpecPolicy:'Paid files are watermark-free · instant digital download via Gumroad · previews here carry a watermark',
+    shopTrust:'Watermark-free paid files · Instant download',
     shopBuy:'Buy',
     shopBuySoon:'Coming soon',
     legalPrivacy:'Privacy Policy', legalTerms:'Terms of Service', shopPayNote:'Payment and refunds are handled under Gumroad’s (external payment provider) policies.',
@@ -359,7 +360,7 @@ const T = {
     shopColTitleWp:'나전칠기 십이지신 폰 배경화면',
     shopColTitleCi:'나전칠기 십이지신 원형 굿즈',
     shopColSubWp:'19.5:9 풀스크린 · 정지 12종 + 라이브 모션 MP4 12종',
-    shopColSubCi:'워치 페이스 · 스티커 · 인쇄 · 12종 · 1024',
+    shopColSubCi:'워치 페이스 · 스티커 · 인쇄 · 12종',
     shopColOpen:'12종 보기',
     shopFullSet:'12종 풀세트',
     shopFullSetSub:'12종을 한 번에 받아요',
@@ -371,6 +372,7 @@ const T = {
     shopSpecCiFmt:'1024 × 1024 px PNG + JPG · 12종 · 워치 페이스·배경화면·프로필·스티커·소형 인쇄',
     shopSpecCiBg:'원 바깥은 순수 검정 #000000(투명 아님) · 이 세트에는 라이브 MP4 없음',
     shopSpecPolicy:'유료 원본은 워터마크 없음 · Gumroad 즉시 다운로드 · 이 화면 미리보기에는 워터마크가 있어요',
+    shopTrust:'구매 파일 워터마크 없음 · 즉시 다운로드',
     shopBuy:'구매하기',
     shopBuySoon:'준비 중',
     legalPrivacy:'개인정보처리방침', legalTerms:'이용약관', shopPayNote:'결제 및 환불은 Gumroad(외부 결제사) 정책이 적용됩니다.',
@@ -498,7 +500,7 @@ const T = {
     shopColTitleWp:'螺鈿細工・十二支のスマホ壁紙',
     shopColTitleCi:'螺鈿細工・十二支の丸型グッズ',
     shopColSubWp:'19.5:9 フルスクリーン・静止12種＋ライブ動画MP4 12種',
-    shopColSubCi:'ウォッチフェイス・ステッカー・印刷・12種・1024',
+    shopColSubCi:'ウォッチフェイス・ステッカー・印刷・12種',
     shopColOpen:'12種すべて見る',
     shopFullSet:'12種フルセット',
     shopFullSetSub:'12種をまとめて',
@@ -510,6 +512,7 @@ const T = {
     shopSpecCiFmt:'1024 × 1024 px PNG＋JPG・12種・ウォッチフェイス・壁紙・プロフィール・ステッカー・小サイズ印刷',
     shopSpecCiBg:'円の外側は純黒 #000000（透明ではありません）・このセットにライブMP4はありません',
     shopSpecPolicy:'有料データはウォーターマークなし・Gumroadで即時ダウンロード・この画面のプレビューにはウォーターマークがあります',
+    shopTrust:'購入ファイルはウォーターマークなし・即時ダウンロード',
     shopBuy:'購入する',
     shopBuySoon:'準備中',
     legalPrivacy:'プライバシーポリシー', legalTerms:'利用規約', shopPayNote:'お支払いと返金にはGumroad（外部決済事業者）のポリシーが適用されます。',
@@ -637,7 +640,7 @@ const T = {
     shopColTitleWp:'螺钿十二生肖 手机壁纸',
     shopColTitleCi:'螺钿十二生肖 圆形周边',
     shopColSubWp:'19.5:9 全屏 · 静态12款 + 动态MP4 12款',
-    shopColSubCi:'表盘 · 贴纸 · 打印 · 12款 · 1024',
+    shopColSubCi:'表盘 · 贴纸 · 打印 · 12款',
     shopColOpen:'查看全部 12 款',
     shopFullSet:'12款全套',
     shopFullSetSub:'一次收下 12 款',
@@ -649,6 +652,7 @@ const T = {
     shopSpecCiFmt:'1024 × 1024 px PNG + JPG · 12款 · 表盘·壁纸·头像·贴纸·小幅打印',
     shopSpecCiBg:'圆外为纯黑 #000000（非透明）· 本套不含动态 MP4',
     shopSpecPolicy:'付费文件无水印 · Gumroad 即时下载 · 本页预览带水印',
+    shopTrust:'付费文件无水印 · 即时下载',
     shopBuy:'立即购买',
     shopBuySoon:'即将上线',
     legalPrivacy:'隐私政策', legalTerms:'使用条款', shopPayNote:'付款与退款适用 Gumroad（外部支付服务商）的政策。',
@@ -776,7 +780,7 @@ const T = {
     shopColTitleWp:'Fondos de pantalla Jagae del zodiaco',
     shopColTitleCi:'Artículos redondos Jagae del zodiaco',
     shopColSubWp:'19.5:9 · 12 JPG + 12 videos en vivo MP4',
-    shopColSubCi:'Esfera de reloj · sticker · impresión · 12 diseños · 1024',
+    shopColSubCi:'Esfera de reloj · sticker · impresión · 12 diseños',
     shopColOpen:'Ver los 12',
     shopFullSet:'Juego completo de 12',
     shopFullSetSub:'Los doce de una vez',
@@ -788,6 +792,7 @@ const T = {
     shopSpecCiFmt:'PNG + JPG de 1024 × 1024 px · 12 signos · esfera de reloj, fondo, perfil, sticker, impresión pequeña',
     shopSpecCiBg:'Fuera del círculo es negro puro #000000 (no transparente) · este set no incluye MP4 en vivo',
     shopSpecPolicy:'Los archivos de pago no llevan marca de agua · descarga instantánea en Gumroad · las vistas previas de aquí sí la llevan',
+    shopTrust:'Archivos de pago sin marca de agua · Descarga instantánea',
     shopBuy:'Comprar',
     shopBuySoon:'Muy pronto',
     legalPrivacy:'Política de privacidad', legalTerms:'Términos del servicio', shopPayNote:'Los pagos y reembolsos se rigen por las políticas de Gumroad (proveedor de pago externo).',
@@ -1270,17 +1275,17 @@ function starterDiaries(){
     Object.assign({}, base, {
       id: 'welcome-bukchon', ts: now - 5 * H, likes: 24,
       body: '북촌 한옥마을 아침 산책. 골목 끝에서 만난 단청 색이 오늘 하루를 정해줬어요. 지붕 위로 번지는 아침 햇살, 조용한 골목, 따뜻한 차 한 잔. 서울의 아침은 이렇게 천천히 시작돼요.',
-      tags: ['seoul', 'bukchon', 'kplace'], media: [], photos: ['./img/bukchon.jpg'],
+      tags: ['seoul', 'bukchon', 'kplace'], media: [], photos: ['./img/bukchon-720.webp'],
     }),
     Object.assign({}, base, {
       id: 'welcome-myeongdong', ts: now - 26 * H, likes: 31,
       body: '명동에서 만난 길거리 간식과 K-뷰티. 따끈한 어묵 한 컵 들고 네온사인 사이를 걷다, 작은 가게에서 인생 쿠션을 만났어요. 여행의 즐거움은 이렇게 우연한 발견에 있죠.',
-      tags: ['kfood', 'myeongdong', 'kbeauty'], media: [], photos: ['./img/myeongdong.jpg'],
+      tags: ['kfood', 'myeongdong', 'kbeauty'], media: [], photos: ['./img/myeongdong-720.webp'],
     }),
     Object.assign({}, base, {
       id: 'welcome-nami', ts: now - 50 * H, likes: 18,
       body: '남이섬 가을 산책. 노랗게 물든 은행나무 길을 천천히 걸었어요. 바람에 떨어지는 낙엽, 호수 위 햇살. 계절이 바뀌는 순간을 기록하고 싶어서 사진을 남겼어요.',
-      tags: ['nami', 'kplace'], media: [], photos: ['./img/nami.jpg'],
+      tags: ['nami', 'kplace'], media: [], photos: ['./img/nami-720.webp'],
     }),
   ];
 }
@@ -2738,7 +2743,7 @@ function matchResultHTML(s){
     +   '<span class="mr-swatch" style="background:' + r.color.hex + '"></span>'
     +   '<span class="mr-color-copy"><span>' + esc(t('matchColorL')) + '</span><b>' + r.color.emoji + ' ' + esc(t('col_' + r.color.key)) + '</b></span>'
     + '</div>'
-    + '<p class="mr-line"><img class="mr-komi" src="./img/komi-avatar.jpg?v=beige1" alt="" width="26" height="26"><span>' + esc(line) + '</span></p>'
+    + '<p class="mr-line"><img class="mr-komi" src="./img/komi-avatar-256.webp" alt="" width="26" height="26"><span>' + esc(line) + '</span></p>'
     + '<button class="pill primary mr-share" type="button" data-match-share="1">' + esc(t('matchShare')) + '</button>'
     + '<p class="mr-keyring">' + esc(t('matchKeyring')) + '</p>'
     + '<button class="mr-shop" type="button" data-match-shop="1">'
@@ -2958,7 +2963,7 @@ const ICO = {
 /* The writer is the user herself: a diary she wrote, a comment she left, or the
    comment form's own profile. Posts saved before this change carry avatar: null,
    so her identity is also read from the @me handle. */
-const ME_AVATAR = './img/komi-avatar.jpg?v=beige1';
+const ME_AVATAR = './img/komi-avatar-256.webp';
 
 function isMeWriter(p){
   if (!p) return false;
@@ -3415,16 +3420,29 @@ async function resolveShopMedia(){
 
 function shopHeroHTML(){
   return '<section class="shop-hero">'
-    + '<div class="shop-hero-frame"><img class="shop-hero-img" src="./img/momo-shop-banner.jpg" alt="MOMO Shop"></div>'
+    + '<div class="shop-hero-frame"><img class="shop-hero-img" src="./img/momo-shop-banner-900.webp" alt="MOMO Shop"></div>'
     + '<div class="shop-hero-body">'
     +   '<div class="shop-hero-id">'
-    +     '<img class="shop-hero-ava" src="./img/momo-avatar.jpg" alt="" width="42" height="42">'
+    +     '<img class="shop-hero-ava" src="./img/momo-avatar-224.webp" alt="" width="34" height="34">'
     +     '<div class="shop-hero-meta"><b class="shop-hero-name">' + esc(t('shop')) + '</b>'
     +       '<span class="shop-hero-role">' + esc(t('shopSub')) + '</span></div>'
     +   '</div>'
     +   '<p class="shop-hero-line">' + esc(t('shopLine')) + '</p>'
-    +   '<button type="button" class="pill primary shop-add" data-shop-add="1">' + esc(t('shopAdd')) + '</button>'
     + '</div></section>';
+}
+
+/* P0 2026-12-31: the add-a-product door moved below the shelf as a small quiet
+   button, so a buyer's first screen is the products and their prices. */
+function shopAdminHTML(){
+  return '<div class="shop-admin"><button type="button" class="shop-add-quiet" data-shop-add="1">' + esc(t('shopAdd')) + '</button></div>';
+}
+
+/* one thin line on the Home feed that leads into the shop (P0 2026-12-31) */
+function shopChipHTML(){
+  return '<div class="shop-chip-row"><button type="button" class="shop-chip" data-shop-chip="1">'
+    + '<svg class="shop-chip-ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 8.2h14.2l-1 11.3a1.7 1.7 0 0 1-1.7 1.5H7.6a1.7 1.7 0 0 1-1.7-1.5Z"/><path d="M8.7 8.2V7a3.3 3.3 0 0 1 6.6 0v1.2"/><path d="M9.6 12.4h4.8"/></svg>'
+    + '<span class="shop-chip-text">' + esc(t('shop')) + ' \u00b7 $3.99 \u2013 $14.99</span>'
+    + '<span class="shop-chip-go" aria-hidden="true">\u203a</span></button></div>';
 }
 
 function shopTranslateRow(p){
@@ -3479,11 +3497,11 @@ function shopProductHTML(p){
   const photoUrl = safeSrc(hit && hit.url ? hit.url : (p.server && p.image_url ? p.image_url : ''));
   const photo = photoUrl
     ? '<img class="shop-card-img" src="' + escAttr(photoUrl) + '" alt="" loading="lazy" data-shop-view="' + escAttr(p.id) + '">'
-    : '<div class="shop-card-noimg"><img src="./img/momo-avatar.jpg" alt="" width="56" height="56"></div>';
+    : '<div class="shop-card-noimg"><img src="./img/momo-avatar-224.webp" alt="" width="56" height="56"></div>';
   const price = p.price ? '<div class="shop-card-price">' + esc(p.price) + '</div>' : '';
   const say = p.note
     ? '<div class="shop-say">'
-      + '<img class="shop-say-ava" src="./img/momo-avatar.jpg" alt="" width="32" height="32">'
+      + '<img class="shop-say-ava" src="./img/momo-avatar-224.webp" alt="" width="32" height="32">'
       + '<div class="shop-bubble"><p class="shop-bubble-text">' + esc(p.note) + '</p>' + shopTranslateRow(p) + '</div>'
       + '</div>'
     : '';
@@ -3521,13 +3539,13 @@ function shopProductHTML(p){
    still be changed from Supabase without touching the app. */
 const SHOP_COLLECTIONS = [
   { id: 'jagae-zodiac-wallpaper-v12', kind: 'wall',
-    cover: './assets/shop/jagae-zodiac-wallpapers-v12.jpg?v=cov1',
+    cover: './assets/shop/jagae-zodiac-wallpapers-v12-640.webp',
     thumb: (slug) => './assets/shop/wallpaper-v12-' + slug + '.jpg?v=wm2',
     titleKey: 'shopColTitleWp', subKey: 'shopColSubWp',
     cardPrice: '$3.99 \u2013 $14.99', setPrice: '$9.99 \u2013 $14.99', itemPrice: '$3.99',
     link: 'https://kulture75.gumroad.com/l/komi-jagae-wallpapers' },
   { id: 'jagae-zodiac-circle-v15', kind: 'circle',
-    cover: './assets/shop/jagae-zodiac-circles-v15.jpg?v=wm2',
+    cover: './assets/shop/jagae-zodiac-circles-v15-640.webp',
     thumb: (slug) => './assets/shop/circle-v15-' + slug + '.jpg?v=wm2',
     titleKey: 'shopColTitleCi', subKey: 'shopColSubCi',
     cardPrice: '$3.99 \u2013 $9.99', setPrice: '$9.99', itemPrice: '$3.99',
@@ -3535,11 +3553,54 @@ const SHOP_COLLECTIONS = [
 ];
 const SHOP_SLUGS = ['01-rat', '02-ox', '03-tiger', '04-rabbit', '05-dragon', '06-snake',
   '07-horse', '08-sheep', '09-monkey', '10-rooster', '11-dog', '12-pig'];
+/* Gumroad option ids, read from the live products on 2026-12-31 (read-only).
+   A product page opened with ?option=<option id> ticks that option at once:
+   the price and the "I want this!" button follow the chosen option. Each of
+   the 12 signs and the full set has its own link (verified 27 of 27). */
+const SHOP_OPTION_IDS = {
+  'jagae-zodiac-wallpaper-v12': {
+    set: '3fPUKyyIb85f7fJ3taJJyA%3D%3D',            /* All-in-One \u00b7 12 Static + 12 Live \u2014 $14.99 */
+    '01-rat': 'uL_Io7o1ELOzm8PtJIeKqg%3D%3D',
+    '02-ox': 'cZXESvCsf2o99C1OkXPcuw%3D%3D',
+    '03-tiger': 'BnQPa4CozCCeKgxYpw1EFw%3D%3D',
+    '04-rabbit': '1mMYoFprpIOp03HSbaWzCw%3D%3D',
+    '05-dragon': 'cOFn0UESiE-IAl-6sktf3A%3D%3D',
+    '06-snake': 'bAfEf-lY2R9dWT7ZGAE4EA%3D%3D',
+    '07-horse': 'e6mZcgab4XIWBdylX2p_uQ%3D%3D',
+    '08-sheep': 'kpNv13sVCrRgOiUgTvWqpQ%3D%3D',
+    '09-monkey': 'rFXWxBN1UXZEWd3YY4yp8g%3D%3D',
+    '10-rooster': 'FWPRjePqrtTHf0p0rLkIuw%3D%3D',
+    '11-dog': 'SpzUcFx-axo9BDBNa2gzhQ%3D%3D',
+    '12-pig': 'DuaPRjhDRK8vVk6HhjpWRg%3D%3D' },
+  'jagae-zodiac-circle-v15': {
+    set: 'utStR00PATk8LvukADt-Kg%3D%3D',            /* Full 12 Signs \u00b7 Circle Set \u2014 $9.99 */
+    '01-rat': 'QNtjcSyn6kRGrjimCJftGA%3D%3D',
+    '02-ox': 'tjpm-9cNcuMvrERSThcF7w%3D%3D',
+    '03-tiger': 'CyLXDhBkIUMg-UTlvm-jOw%3D%3D',
+    '04-rabbit': 'NzVlymQd3cUZow-Mw7-85A%3D%3D',
+    '05-dragon': 'CLrbem8RBQQo2dno12_mAA%3D%3D',
+    '06-snake': 'wP_0CdNzDSZ3LvU4B97lRg%3D%3D',
+    '07-horse': 'zaUTeYxZqbPJsNQdfWM4ig%3D%3D',
+    '08-sheep': 'itQTwDMbS9e8VmFueTGHZQ%3D%3D',
+    '09-monkey': 'bAWTHqeYZxn0cl3W_Q-jNw%3D%3D',
+    '10-rooster': '7_ztACmKmz_884BHEbMxBw%3D%3D',
+    '11-dog': 'MTgsnF4J5RR2cblpc-yoiA%3D%3D',
+    '12-pig': 'UnQtT5Nw_2fUiwDkcOJUzQ%3D%3D' },
+};
 /* One sign's own buy link, when the user sets one (key: collection id + '|' + slug).
    Otherwise a per-sign row in shop_products (id: collection id + '-' + slug)
    carries its price and link, and when neither is set the sign falls back to
-   its collection's launch default (itemPrice / link in SHOP_COLLECTIONS). */
+   its collection's launch default (itemPrice / link in SHOP_COLLECTIONS).
+   The direct Gumroad option links below are the launch default for each sign
+   and for the full set (key: collection id + '|set'). */
 const shopItemLinks = {};
+SHOP_COLLECTIONS.forEach(c => {
+  const ids = SHOP_OPTION_IDS[c.id] || {};
+  if (ids.set) shopItemLinks[c.id + '|set'] = c.link + '?option=' + ids.set;
+  SHOP_SLUGS.forEach(slug => {
+    if (ids[slug]) shopItemLinks[c.id + '|' + slug] = c.link + '?option=' + ids[slug];
+  });
+});
 function shopCollectProduct(id){ return serverProducts.filter(p => p.id === id)[0] || null; }
 function shopItemProduct(colId, slug){ return serverProducts.filter(p => p.id === colId + '-' + slug)[0] || null; }
 /* price shown for a collection: the shared shop_products row wins whenever it
@@ -3550,7 +3611,7 @@ function shopCollectPrice(c, key){
 }
 function shopCollectHref(c){
   const p = shopCollectProduct(c.id);
-  return safeHref((p && p.link) || c.link || '');
+  return safeHref((p && p.link) || shopItemLinks[c.id + '|set'] || c.link || '');
 }
 /* one sign's price and link: per-sign link map, then a per-sign row, then default */
 function shopItemValues(c, slug){
@@ -3571,13 +3632,16 @@ function shopItemRowIds(){
 function shopCollectionHTML(c){
   const priceText = shopCollectPrice(c, 'cardPrice');
   const price = priceText ? '<span class="shop-col-price">' + esc(priceText) + '</span>' : '';
+  /* a compact row: the cover on the left, title / sub / price + CTA on the right,
+     so the first screen shows both collections with their prices (P0 2026-12-31) */
   return '<button type="button" class="shop-col is-' + c.kind + '" data-shop-col="' + escAttr(c.id) + '">'
     + '<span class="shop-col-art"><img class="shop-col-img" src="' + escAttr(c.cover) + '" alt=""></span>'
     + '<span class="shop-col-body">'
     +   '<b class="shop-col-title">' + esc(t(c.titleKey)) + '</b>'
     +   '<span class="shop-col-sub">' + esc(t(c.subKey)) + '</span>'
-    +   price
-    +   '<span class="shop-col-cta">' + esc(t('shopColOpen')) + '<span aria-hidden="true">\u203a</span></span>'
+    +   '<span class="shop-col-foot">' + price
+    +     '<span class="shop-col-cta">' + esc(t('shopColOpen')) + '<span aria-hidden="true">\u203a</span></span>'
+    +   '</span>'
     + '</span></button>';
 }
 
@@ -3653,6 +3717,8 @@ function shopDetailHTML(c){
     +   '<div class="shop-set-copy"><b>' + esc(t('shopFullSet')) + '</b><span>' + esc(t('shopFullSetSub')) + '</span>' + price + '</div>'
     +   setBuy
     + '</section>'
+    /* the promise a buyer needs in the fold: paid files carry no watermark (P0) */
+    + '<p class="shop-trust"><span class="shop-trust-ico" aria-hidden="true">\u2713</span><span>' + esc(t('shopTrust')) + '</span></p>'
     + spec
     + live
     + '<ul class="shop-items">' + SHOP_SLUGS.map((slug, i) => shopItemHTML(c, slug, i)).join('') + '</ul>'
@@ -3662,7 +3728,7 @@ function shopDetailHTML(c){
 
 function shopEmptyHTML(){
   return '<div class="shop-empty">'
-    + '<img class="shop-empty-ava" src="./img/momo-avatar.jpg" alt="" width="76" height="76">'
+    + '<img class="shop-empty-ava" src="./img/momo-avatar-224.webp" alt="" width="76" height="76">'
     + '<b>' + esc(t('shopEmpty')) + '</b>'
     + '<p>' + esc(t('shopEmptySub')) + '</p>'
     + '</div>';
@@ -3687,7 +3753,8 @@ function renderShop(){
     + (own.length
       ? '<div class="shop-shelf-head"><b>' + esc(t('shopShelf')) + '</b><span>' + own.length + '</span></div>'
         + own.map(shopProductHTML).join('')
-      : '');
+      : '')
+    + shopAdminHTML();
 }
 
 /* ---------- shop sheet ---------- */
@@ -3943,6 +4010,7 @@ function renderMain(){
     main.innerHTML =
       '<div class="feed-head-pad"></div>'
       + matchInviteHTML()
+      + shopChipHTML()
       + todayBannerHTML()
       + (serverFailed ? '<div class="filter-note">' + esc(t('sharedOffline')) + '</div>' : '')
       + (posts.length ? posts.map(postHTML).join('') : (feedLoading() ? emptyHTML(t('loadingFeed')) : emptyHomeHTML()));
@@ -4105,6 +4173,10 @@ function onMainClick(e){
   /* the K-star Kemi match invite on top of the feed */
   const matchOpen = target.closest('[data-match-open]');
   if (matchOpen) { openMatchSheet(); return; }
+
+  /* the thin MOMO Shop chip on the feed */
+  const shopChipBtn = target.closest('[data-shop-chip]');
+  if (shopChipBtn) { go('shop'); return; }
 
   /* MOMO Shop first: its controls live inside the same main element */
   const shopColBtn = target.closest('[data-shop-col]');
